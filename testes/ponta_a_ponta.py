@@ -110,6 +110,23 @@ def pagina_das_ias(p) -> None:
     navegador.close()
 
 
+def diagnostico(processo) -> None:
+    textos.append(f"Goose ainda rodando: {processo.poll() is None}")
+    lista = subprocess.run(["tasklist"], capture_output=True, text=True, errors="replace").stdout
+    textos.append("processos: " + "; ".join(l.split()[0] for l in lista.splitlines() if "goose" in l.lower()))
+    for base in (os.environ["APPDATA"],):
+        registros = sorted((r for r in pathlib.Path(base).glob("*oose*/**/*.log")), key=lambda r: r.stat().st_mtime)
+        registros += sorted(pathlib.Path(base, "Block").glob("**/*.log"), key=lambda r: r.stat().st_mtime)
+        for r in registros[-4:]:
+            textos.append(f"--- {r.name}\n" + r.read_text(encoding="utf-8", errors="replace")[-2500:])
+    try:
+        from PIL import ImageGrab
+
+        ImageGrab.grab().save(SAIDA / "area-de-trabalho.png")
+    except OSError as erro:
+        textos.append(f"sem foto da área de trabalho: {erro}")
+
+
 def conversa_no_goose(p) -> None:
     goose = pathlib.Path(os.environ["LOCALAPPDATA"]) / "Programs" / "Goose" / "Goose.exe"
     processo = subprocess.Popen([str(goose), "--remote-debugging-port=9222"], cwd=TRABALHO,
@@ -118,9 +135,18 @@ def conversa_no_goose(p) -> None:
         if not esperar("http://127.0.0.1:9222/json/version"):
             conferir("Goose abriu", False)
             return
-        navegador = p.chromium.connect_over_cdp("http://127.0.0.1:9222")
-        time.sleep(25)
-        pagina = [pg for c in navegador.contexts for pg in c.pages][0]
+        pagina = None
+        for tentativa in range(24):
+            time.sleep(5)
+            navegador = p.chromium.connect_over_cdp("http://127.0.0.1:9222")
+            paginas = [pg for c in navegador.contexts for pg in c.pages]
+            if paginas and tentativa >= 4:
+                pagina = paginas[0]
+                break
+        if pagina is None:
+            diagnostico(processo)
+            conferir("janela do Goose apareceu", False)
+            return
         pagina.set_viewport_size({"width": 1280, "height": 800})
         foto(pagina, "04-goose-aberto")
         conferir("Goose abre direto, sem pedir provedor", "Welcome to goose" not in pagina.inner_text("body"))
