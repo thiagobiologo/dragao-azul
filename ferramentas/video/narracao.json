@@ -1,0 +1,13 @@
+[
+  {"id": "inicio", "texto": "Oi! Vou te mostrar como instalar o Dragão Azul, a sua assistente no computador. Pode ir com calma, um passo de cada vez."},
+  {"id": "baixar", "texto": "Primeiro, nesta mesma página, clique no botão azul Baixar. O arquivo vai para a pasta Downloads, do seu computador."},
+  {"id": "extrair", "texto": "Abra a pasta Downloads. Clique no arquivo Dragão Azul com o botão direito do mouse, e escolha Extrair tudo. Depois, clique em Extrair."},
+  {"id": "instalar", "texto": "Na pasta que abriu, clique duas vezes em Instalar."},
+  {"id": "aviso", "texto": "Se o Windows mostrar um aviso, e somente se você baixou desta página, clique em Mais informações, e depois em Executar assim mesmo. Não desligue o antivírus."},
+  {"id": "janela", "texto": "Vai abrir uma janela escura. Aperte a tecla Enter, e espere. Ela baixa e configura tudo sozinha. Quando aparecer a palavra Pronto, a instalação terminou."},
+  {"id": "chave", "texto": "Agora vem a única parte que só você pode fazer. Na página do Google que abriu, entre com a sua conta, aceite os termos, crie uma chave, e copie."},
+  {"id": "conectar", "texto": "No programa, clique em Connect to a Provider, que quer dizer conectar um provedor. Escreva Google, e escolha Google Gemini."},
+  {"id": "colar", "texto": "Clique no campo da chave, segure a tecla Control e aperte a letra V, para colar. Depois clique no botão Continue. Se aparecer uma lista de modelos, escolha um que tenha a palavra Flash."},
+  {"id": "pedir", "texto": "Prontinho! Agora escreva o que você precisa, em português. Por exemplo: crie um plano de aula sobre ecossistemas, em um documento do Word. Antes de mudar um arquivo, ela pergunta. Leia, e só então confirme."},
+  {"id": "cuidados", "texto": "Nunca mostre a sua chave para ninguém. Não escreva dados de banco, de saúde, ou de alunos. Se algo der errado, clique em Pedir ajuda, e mande o arquivo para quem te enviou. Um abraço!"}
+]

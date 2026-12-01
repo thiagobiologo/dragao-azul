@@ -4,7 +4,7 @@ Uma assistente de inteligência artificial no seu computador com Windows, instal
 
 **Guia com vídeo:** https://thiagobiologo.github.io/dragao-azul/
 
-> Versão 0.1, em teste. A instalação e a remoção são testadas automaticamente em um Windows de servidor na nuvem. A conversa com a inteligência artificial e o uso em um PC doméstico ainda precisam ser confirmados.
+> Versão 0.1, em teste. A instalação, a repetição e a remoção são testadas automaticamente em um Windows de servidor na nuvem, e as telas do programa até colar a chave são fotografadas ali. A conversa com a inteligência artificial e o uso em um PC doméstico ainda precisam ser confirmados.
 
 ## O que o instalador faz
 
@@ -33,6 +33,10 @@ Troca automática entre várias IAs, medidor de uso, automação de e-mail, edi�
 | `ferramentas/` | Montagem do ZIP e do vídeo |
 
 Montar o ZIP: `python ferramentas/gerar_zip.py`
+
+Gravar o vídeo (precisa das narrações em `ferramentas/voz/`, do Chrome, do Playwright e do PyAV): `python ferramentas/gravar_video.py`
+
+A narração do vídeo é voz sintética do Google (Gemini TTS).
 
 ## Créditos
 

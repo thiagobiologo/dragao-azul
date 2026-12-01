@@ -136,7 +136,8 @@ try {
   Write-Host '  Falta só uma coisa que ninguém pode fazer por você: ligar a inteligência artificial.'
   Write-Host '  1. Na página que vai abrir, entre com sua conta Google e crie uma chave.'
   Write-Host '  2. Copie a chave.'
-  Write-Host '  3. No programa, escolha "Quick Setup with API Key" e cole.'
+  Write-Host '  3. No programa, clique em "Connect to a Provider", escreva Google'
+  Write-Host '     e escolha "Google Gemini (API Key)". Cole a chave e clique em "Continue".'
   Write-Host '  Nunca mande essa chave para ninguém.'
   if (-not $NaoAbrir -and -not $Teste) {
     Start-Process -FilePath $goose -WorkingDirectory $c.Trabalho

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragão Azul: sua assistente no computador</title>
+<style>
+  :root { --azul:#1d5fd0; --escuro:#0d1b33; --fundo:#f3f6fb; --texto:#1f2937; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:19px/1.6 "Segoe UI",system-ui,sans-serif; background:var(--fundo); color:var(--texto); }
+  header { background:var(--escuro); color:#fff; text-align:center; padding:32px 16px 24px; }
+  h1 { margin:0 0 6px; font-size:2.1rem; }
+  main { max-width:820px; margin:0 auto; padding:20px 16px 60px; }
+  video, img { width:100%; height:auto; border-radius:14px; display:block; }
+  video { background:var(--escuro); }
+  .baixar { display:block; margin:22px 0; padding:20px; text-align:center; background:var(--azul); color:#fff; font-size:1.5rem; font-weight:700; border-radius:14px; text-decoration:none; }
+  .baixar:focus-visible, .baixar:hover { outline:5px solid #ffd21f; }
+  .cartao { background:#fff; border-radius:14px; padding:20px 22px; margin:16px 0; box-shadow:0 2px 10px rgba(13,27,51,.08); }
+  .cartao h2 { margin:0 0 8px; font-size:1.3rem; }
+  .n { display:inline-block; width:38px; height:38px; line-height:38px; text-align:center; border-radius:50%; background:var(--azul); color:#fff; margin-right:10px; }
+  .atencao { border-left:6px solid #f59e0b; border-radius:0; }
+  b.tela { background:#e5edfb; border-radius:6px; padding:1px 7px; white-space:nowrap; }
+  img { border:1px solid #d7deea; margin-top:12px; }
+  footer { text-align:center; font-size:.9rem; padding:20px; color:#5b6678; }
+  a { color:var(--azul); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Dragão Azul</h1>
+  <div>Sua assistente no computador. Veja o vídeo e siga os passos.</div>
+</header>
+<main>
+  <video controls playsinline preload="metadata" poster="video/capa.jpg" src="video/passo-a-passo.mp4">
+    Seu navegador não toca o vídeo. <a href="video/passo-a-passo.mp4">Abrir o vídeo</a>.
+  </video>
+
+  <a class="baixar" href="Dragao-Azul.zip" download>Baixar para Windows</a>
+
+  <div class="cartao">
+    <h2>Antes de começar</h2>
+    Você precisa de um computador com <strong>Windows 10 ou 11</strong>, internet, uns 5 GB livres e uma conta do Google.
+    Com 8 GB de memória ou mais funciona com mais folga. Se o computador for da empresa, peça autorização antes.
+    Isto não funciona em celular.
+  </div>
+
+  <div class="cartao"><h2><span class="n">1</span>Baixar</h2>Clique no botão azul <b class="tela">Baixar para Windows</b>.</div>
+
+  <div class="cartao"><h2><span class="n">2</span>Extrair</h2>Abra a pasta <b class="tela">Downloads</b>. Clique em <b class="tela">Dragao-Azul</b> com o botão direito do mouse, escolha <b class="tela">Extrair tudo</b> e depois <b class="tela">Extrair</b>.</div>
+
+  <div class="cartao"><h2><span class="n">3</span>Instalar</h2>Na pasta que abriu, clique duas vezes em <b class="tela">INSTALAR</b>.</div>
+
+  <div class="cartao atencao"><h2>Se o Windows mostrar um aviso</h2>
+    Isso acontece porque o instalador não tem certificado pago. <strong>Só continue se você baixou desta página:</strong>
+    clique em <b class="tela">Mais informações</b> e depois em <b class="tela">Executar assim mesmo</b> (ou em <b class="tela">Executar</b>).
+    Não desligue o antivírus.</div>
+
+  <div class="cartao"><h2><span class="n">4</span>Esperar</h2>Na janela escura, aperte <b class="tela">Enter</b> e espere até aparecer <b class="tela">PRONTO</b>. Ela baixa o programa (cerca de 156 MB) e configura tudo sozinha.</div>
+
+  <div class="cartao"><h2><span class="n">5</span>Criar sua chave grátis</h2>
+    Na página do Google que abre (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>), entre com sua conta, aceite os termos, crie uma chave e copie.
+    Essa parte só você pode fazer. <strong>Nunca mande a chave para ninguém</strong> e não deixe aparecer em foto da tela.</div>
+
+  <div class="cartao"><h2><span class="n">6</span>Conectar</h2>No programa, clique em <b class="tela">Connect to a Provider</b>.
+    <img src="ferramentas/video/telas/01-abertura.png" alt="Tela inicial do programa com o botão Connect to a Provider à direita" loading="lazy">
+    <p>Escreva <b class="tela">Google</b> e escolha <b class="tela">Google Gemini (API Key)</b>.</p>
+    <img src="ferramentas/video/telas/03-lista.png" alt="Lista mostrando Google Gemini (API Key)" loading="lazy"></div>
+
+  <div class="cartao"><h2><span class="n">7</span>Colar a chave</h2>Clique no campo <b class="tela">Google API Key</b>, aperte <b class="tela">Ctrl</b> e <b class="tela">V</b> juntos e clique em <b class="tela">Continue</b>. Se aparecer uma lista de modelos, escolha um com a palavra <b class="tela">Flash</b>.
+    <img src="ferramentas/video/telas/05-chave-colada.png" alt="Campo da chave preenchido com um exemplo e o botão Continue" loading="lazy"></div>
+
+  <div class="cartao"><h2><span class="n">8</span>Pedir</h2>Escreva em português o que você precisa. Exemplo: <em>“Crie um plano de aula sobre ecossistemas, em Word.”</em>
+    Quando ela perguntar se pode alterar algo, leia antes de permitir. Mais exemplos estão em <b class="tela">Documentos &gt; Dragao Azul &gt; Como pedir</b>.</div>
+
+  <div class="cartao atencao"><h2>Cuidados</h2>
+    O uso é grátis, mas tem limite: quando acabar, espere e tente depois. O Google pode usar o conteúdo do plano gratuito para melhorar os produtos,
+    então não escreva dados de banco, saúde, alunos ou da empresa. A assistente pode errar: confira o que for importante.</div>
+
+  <div class="cartao"><h2>Deu problema?</h2>Clique duas vezes em <b class="tela">PEDIR-AJUDA</b> e mande o arquivo <b class="tela">pedido-de-ajuda</b> para quem te enviou esta página.
+    Para remover, use <b class="tela">DESINSTALAR</b>. Seus documentos ficam.</div>
+
+  <div class="cartao"><h2>Versão em teste (0.1)</h2>
+    A instalação e a remoção foram testadas em um Windows de servidor na nuvem. Ainda não foram confirmados em computador de casa: o aviso do Windows,
+    a página da chave e a conversa até criar um documento. No vídeo, as telas do programa até colar a chave são fotos reais; as do Windows, do Google e da conversa são desenhos.</div>
+</main>
+<footer>
+  Usa o programa livre <a href="https://github.com/aaif-goose/goose">Goose</a> (Apache 2.0), sem afiliação.
+  <a href="https://github.com/thiagobiologo/dragao-azul">Código aberto deste projeto</a>.
+</footer>
+</body>
+</html>

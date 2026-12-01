@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Gravador do vídeo</title>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const W = 1280, H = 720, cv = document.getElementById('c'), x = cv.getContext('2d');
+const AZUL = '#1d5fd0', ESCURO = '#0d1b33', CINZA = '#e9edf3', TXT = '#1f2937', AMARELO = '#ffd21f';
+const IMG = {};
+
+// ---------- utilidades de desenho
+function caixa(px, py, w, h, r, cor, borda) {
+  x.beginPath(); x.roundRect(px, py, w, h, r);
+  if (cor) { x.fillStyle = cor; x.fill(); }
+  if (borda) { x.strokeStyle = borda; x.lineWidth = 3; x.stroke(); }
+}
+function texto(t, px, py, tam = 28, cor = TXT, alinhar = 'left', peso = 400, fonte = 'Segoe UI') {
+  x.font = `${peso} ${tam}px "${fonte}", "Segoe UI Emoji", sans-serif`;
+  x.fillStyle = cor; x.textAlign = alinhar; x.textBaseline = 'middle'; x.fillText(t, px, py);
+}
+const suave = v => v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v);
+const entre = (t, a, b) => suave((t - a) / (b - a));
+function janela(px, py, w, h, titulo, escura) {
+  x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 40; x.shadowOffsetY = 14;
+  caixa(px, py, w, h, 14, escura ? '#0c0c0c' : '#fff'); x.restore();
+  caixa(px, py, w, 44, [14, 14, 0, 0], escura ? '#2b2b2b' : CINZA);
+  texto(titulo, px + 18, py + 23, 19, escura ? '#eee' : TXT);
+  texto('—   ☐   ✕', px + w - 18, py + 22, 18, escura ? '#ccc' : '#555', 'right');
+}
+function botao(t, px, py, w, h, cor = AZUL, corTxt = '#fff', aceso = false) {
+  if (aceso) caixa(px - 7, py - 7, w + 14, h + 14, 16, null, AMARELO);
+  caixa(px, py, w, h, 10, cor); texto(t, px + w / 2, py + h / 2 + 1, 26, corTxt, 'center', 600);
+}
+// mouse que anda: lista de pontos [momento, x, y]
+function caminho(t, p) {
+  if (t <= p[0][0]) return [p[0][1], p[0][2]];
+  for (let i = 1; i < p.length; i++) {
+    if (t <= p[i][0]) { const k = entre(t, p[i - 1][0], p[i][0]);
+      return [p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k, p[i - 1][2] + (p[i][2] - p[i - 1][2]) * k]; }
+  }
+  const u = p[p.length - 1]; return [u[1], u[2]];
+}
+function ponteiro(px, py) {
+  x.save(); x.translate(px, py); x.beginPath();
+  [[0, 0], [0, 34], [9, 26], [15, 40], [22, 37], [16, 24], [27, 24]].forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b));
+  x.closePath(); x.fillStyle = '#fff'; x.strokeStyle = '#000'; x.lineWidth = 2.5; x.fill(); x.stroke(); x.restore();
+}
+function onda(px, py, t, quando) {
+  const d = t - quando; if (d < 0 || d > .07) return;
+  x.beginPath(); x.arc(px, py, 10 + d * 700, 0, 7); x.strokeStyle = `rgba(255,210,31,${1 - d / .07})`; x.lineWidth = 7; x.stroke();
+}
+// mouse desenhado no canto: acende o botão usado
+function mouseCanto(lado) {
+  const px = 1165, py = 548;
+  x.save(); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 20; caixa(px, py, 84, 128, 42, '#fff'); x.restore();
+  x.save(); x.beginPath(); x.roundRect(px, py, 84, 128, 42); x.clip();
+  if (lado) { x.fillStyle = AMARELO; x.fillRect(lado === 'e' ? px : px + 42, py, 42, 54); }
+  x.restore();
+  x.strokeStyle = TXT; x.lineWidth = 3; x.beginPath(); x.roundRect(px, py, 84, 128, 42); x.stroke();
+  x.beginPath(); x.moveTo(px, py + 54); x.lineTo(px + 84, py + 54); x.moveTo(px + 42, py); x.lineTo(px + 42, py + 54); x.stroke();
+  caixa(px + 36, py + 16, 12, 24, 6, TXT);
+}
+function tecla(t, px, py, w, apertada) {
+  caixa(px, py + 8, w, 70, 10, '#6b7280');
+  caixa(px, py + (apertada ? 6 : 0), w, 70, 10, apertada ? AMARELO : '#fff', TXT);
+  texto(t, px + w / 2, py + (apertada ? 42 : 36), 28, TXT, 'center', 600);
+}
+const clicando = (t, q) => t >= q && t < q + .06;
+function dragao(px, py, tam) { texto('🐉', px, py, tam, TXT, 'center'); }
+function foto(nome, px, py, w, corte) {
+  const [sx, sy, sw, sh] = corte, k = w / sw, h = sh * k;   // recorta e amplia a foto real
+  janela(px, py - 44, w, h + 44, 'Goose');
+  x.drawImage(IMG[nome], sx, sy, sw, sh, px, py, w, h);
+  const ponto = (a, b) => [px + (a - sx) * k, py + (b - sy) * k];
+  ponto.k = k;
+  return ponto;
+}
+function fundo() {
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#12316b'); g.addColorStop(1, ESCURO);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+}
+function passos(i, n) {
+  for (let k = 0; k < n; k++) caixa(W / 2 - n * 22 + k * 44, 694, 30, 10, 5, k <= i ? AMARELO : 'rgba(255,255,255,.25)');
+}
+
+// ---------- cenas (t vai de 0 a 1 em cada uma)
+const CENAS = {
+  inicio(t) {
+    dragao(W / 2, 270 - 12 * Math.sin(t * 20), 190);
+    texto('Dragão Azul', W / 2, 460, 84, '#fff', 'center', 700);
+    texto('💬  📄  📊  ✉️', W / 2, 560, 62, '#fff', 'center');
+  },
+  baixar(t) {
+    janela(170, 90, 940, 520, 'Navegador');
+    dragao(640, 230, 90); texto('Dragão Azul', 640, 320, 44, TXT, 'center', 700);
+    botao('⬇  Baixar', 490, 380, 300, 76, AZUL, '#fff', t > .45);
+    const baixou = entre(t, .55, .85);
+    if (t > .55) { caixa(720, 520, 360, 64, 10, CINZA); texto('📦 Dragao-Azul.zip', 740, 546, 22);
+      caixa(740, 566, 320, 8, 4, '#cbd5e1'); caixa(740, 566, 320 * baixou + 1, 8, 4, '#16a34a'); }
+    const [a, b] = caminho(t, [[0, 960, 600], [.45, 640, 418]]); onda(640, 418, t, .5); ponteiro(a, b);
+    mouseCanto(clicando(t, .5) ? 'e' : null);
+  },
+  extrair(t) {
+    janela(170, 80, 940, 540, 'Downloads');
+    caixa(230, 170, 190, 170, 12, t > .2 ? '#dbeafe' : null); texto('📦', 325, 230, 80, TXT, 'center'); texto('Dragao-Azul.zip', 325, 310, 21, TXT, 'center');
+    if (t > .32 && t < .66) { caixa(340, 280, 330, 230, 10, '#fff', '#9ca3af');
+      texto('Abrir', 365, 315, 24); texto('Compartilhar', 365, 365, 24);
+      if (t > .5) caixa(350, 392, 310, 46, 8, AMARELO); texto('Extrair tudo...', 365, 415, 24); texto('Propriedades', 365, 470, 24); }
+    if (t >= .66) { janela(380, 220, 520, 280, 'Extrair pastas');
+      texto('📁 → Dragao-Azul', 640, 340, 30, TXT, 'center'); botao('Extrair', 700, 410, 160, 56, AZUL, '#fff', t > .8); }
+    const [a, b] = caminho(t, [[0, 900, 560], [.2, 325, 250], [.32, 325, 250], [.5, 470, 415], [.66, 470, 415], [.82, 780, 440]]);
+    onda(325, 250, t, .26); onda(470, 415, t, .59); onda(780, 440, t, .87); ponteiro(a, b);
+    mouseCanto(clicando(t, .26) ? 'd' : clicando(t, .59) || clicando(t, .87) ? 'e' : null);
+  },
+  instalar(t) {
+    janela(170, 80, 940, 540, 'Dragao-Azul');
+    ['INSTALAR', 'VERIFICAR-PC', 'PEDIR-AJUDA', 'DESINSTALAR'].forEach((n, i) => {
+      const py = 160 + i * 80; if (i === 0 && t > .35) caixa(210, py - 8, 860, 68, 10, '#dbeafe');
+      texto('⚙️', 240, py + 26, 38); texto(n, 305, py + 26, 30, TXT, 'left', i === 0 ? 700 : 400);
+    });
+    const [a, b] = caminho(t, [[0, 880, 560], [.4, 420, 190]]);
+    onda(420, 190, t, .5); onda(420, 190, t, .62); ponteiro(a, b);
+    mouseCanto(clicando(t, .5) || clicando(t, .62) ? 'e' : null);
+    if (t > .45) texto('2×', 1207, 505, 40, AMARELO, 'center', 700);
+  },
+  aviso(t) {
+    caixa(240, 100, 800, 500, 6, '#0067b8');
+    texto('O Windows protegeu o computador', 290, 170, 38, '#fff');
+    texto('⚠️', 640, 275, 70, '#fff', 'center');
+    texto('Mais informações', 290, 380, 30, '#fff', 'left', 600);
+    x.fillStyle = '#fff'; x.fillRect(290, 400, 250, 3);
+    if (t > .35 && t < .5) caixa(276, 355, 290, 54, 8, null, AMARELO);
+    if (t > .5) botao('Executar assim mesmo', 560, 500, 340, 60, '#fff', '#0067b8', t > .7);
+    const [a, b] = caminho(t, [[0, 900, 620], [.38, 400, 385], [.55, 400, 385], [.75, 730, 535]]);
+    onda(400, 385, t, .45); onda(730, 535, t, .82); ponteiro(a, b);
+    mouseCanto(clicando(t, .45) || clicando(t, .82) ? 'e' : null);
+  },
+  janela(t) {
+    janela(140, 60, 1000, 520, 'Dragao Azul - Instalar', true);
+    const linhas = [['Passo 1: conferindo o computador   [OK]', .02], ['Aperte ENTER para continuar', .12],
+      ['Passo 2: baixando o programa  ' + '█'.repeat(Math.round(18 * entre(t, .32, .6))), .32],
+      ['Passo 3: instalando...', .6], ['Passo 4: configurando sozinho   [OK]', .7], ['Passo 5: criando o atalho   [OK]', .77]];
+    linhas.forEach(([l, q], i) => { if (t > q) texto(l, 185, 150 + i * 50, 28, '#e5e7eb', 'left', 400, 'Consolas'); });
+    if (t > .84) texto('PRONTO!', 640, 500, 72, '#4ade80', 'center', 700);
+    if (t < .45) tecla('Enter ⏎', 540, 595, 200, t > .2 && t < .3);
+    else if (t < .84) texto('⏳', 640, 630, 60, '#fff', 'center');
+    else texto('🎉', 640, 635, 62, '#fff', 'center');
+  },
+  chave(t) {
+    janela(170, 80, 940, 540, 'Google AI Studio');
+    texto('🔑 Chaves de API', 220, 175, 36, TXT, 'left', 700);
+    botao('Criar chave de API', 220, 230, 340, 64, AZUL, '#fff', t > .25 && t < .55);
+    if (t > .45) { caixa(220, 340, 840, 90, 10, CINZA); texto('••••••••••••••••••••••••', 250, 386, 38);
+      botao('Copiar', 900, 357, 130, 56, '#111827', '#fff', t > .68); }
+    if (t > .8) texto('✅ copiado', 220, 490, 36);
+    texto('🔒 só sua', 1060, 560, 30, TXT, 'right');
+    const [a, b] = caminho(t, [[0, 800, 590], [.32, 390, 262], [.52, 390, 262], [.7, 965, 385]]);
+    onda(390, 262, t, .39); onda(965, 385, t, .75); ponteiro(a, b);
+    mouseCanto(clicando(t, .39) || clicando(t, .75) ? 'e' : null);
+  },
+  conectar(t) {
+    let p, a, b;
+    if (t < .38) { p = foto('01-abertura', 120, 105, 960, [280, 90, 720, 360]);
+      const [cx, cy] = p(810, 345); if (t > .2) caixa(...p(646, 280), 330 * p.k, 130 * p.k, 12, null, AMARELO);
+      [a, b] = caminho(t, [[0, 1000, 620], [.25, cx, cy]]); onda(cx, cy, t, .31); ponteiro(a, b);
+    } else if (t < .56) { p = foto('02-provedores', 120, 105, 960, [280, 20, 720, 360]);
+      [a, b] = caminho(t, [[.38, 700, 500], [.5, ...p(640, 205)]]); ponteiro(a, b);
+    } else { p = foto('03-lista', 120, 105, 960, [280, 20, 720, 360]);
+      const [cx, cy] = p(450, 252); if (t > .72) caixa(...p(306, 229), 668 * p.k, 47 * p.k, 8, null, AMARELO);
+      [a, b] = caminho(t, [[.56, 800, 560], [.82, cx, cy]]); onda(cx, cy, t, .88); ponteiro(a, b);
+    }
+    mouseCanto(clicando(t, .31) || clicando(t, .88) ? 'e' : null);
+  },
+  colar(t) {
+    const p = foto('05-chave-colada', 60, 90, 920, [280, 180, 720, 420]);
+    if (t < .3) { x.fillStyle = '#fff'; const [a, b] = p(324, 400), [c, d] = p(955, 450); x.fillRect(a, b, c - a, d - b); }
+    else { x.fillStyle = '#fff'; const [a, b] = p(324, 400), [c, d] = p(955, 450); x.fillRect(a, b, c - a, d - b);
+      texto('••••••••••••••••••••••••', a + 14, (b + d) / 2, 30); }
+    if (t < .45) { tecla('Ctrl', 1020, 220, 120, t > .2 && t < .38); texto('+', 1162, 255, 36, '#fff', 'center'); tecla('V', 1185, 220, 70, t > .22 && t < .38); }
+    const [bx, by] = p(640, 547);
+    if (t > .48 && t < .75) caixa(...p(318, 526), 644 * p.k, 42 * p.k, 8, null, AMARELO);
+    const [a, b] = caminho(t, [[0, 900, 600], [.12, ...p(500, 425)], [.4, ...p(500, 425)], [.55, bx, by]]);
+    onda(...p(500, 425), t, .15); onda(bx, by, t, .62); ponteiro(a, b);
+    if (t > .75) { caixa(1020, 340, 235, 150, 12, '#fff'); texto('⚡ Flash', 1137, 415, 40, TXT, 'center', 700); }
+    mouseCanto(clicando(t, .15) || clicando(t, .62) ? 'e' : null);
+  },
+  pedir(t) {
+    janela(170, 60, 940, 580, 'Dragão Azul');
+    const pedido = 'Crie um plano de aula sobre ecossistemas, em Word.';
+    const n = Math.round(pedido.length * entre(t, .08, .4));
+    caixa(300, 140, 760, 74, 18, '#dbeafe'); texto(pedido.slice(0, n), 325, 178, 28);
+    if (t > .48) { dragao(240, 285, 54); caixa(285, 250, 640, 74, 18, CINZA); texto('✍️ Preparando o documento...', 310, 288, 28); }
+    if (t > .62) { caixa(285, 345, 640, 150, 16, '#fff', '#f59e0b'); texto('🛡️ Posso criar o arquivo?', 310, 385, 30, TXT, 'left', 700);
+      botao('Permitir', 310, 420, 180, 52, '#16a34a', '#fff', t > .72 && t < .86); botao('Negar', 510, 420, 150, 52, '#6b7280'); }
+    if (t > .86) { caixa(285, 520, 520, 74, 18, CINZA); texto('📄 Pronto! plano-de-aula.docx ✅', 310, 558, 28); }
+    const [a, b] = caminho(t, [[0, 950, 620], [.08, 700, 178], [.62, 800, 500], [.76, 400, 446]]);
+    onda(400, 446, t, .8); ponteiro(a, b); mouseCanto(clicando(t, .8) ? 'e' : null);
+  },
+  cuidados(t) {
+    const itens = [['🔒', 'Chave só sua', .02], ['🏦  🏥  🎒', 'Nada de dados pessoais', .22], ['🆘', 'PEDIR-AJUDA', .55]];
+    itens.forEach(([e, l, q], i) => { if (t <= q) return; const py = 110 + i * 170;
+      caixa(220, py, 840, 140, 18, '#fff'); texto(e, 360, py + 72, i === 1 ? 46 : 68, TXT, 'center'); texto(l, 520, py + 72, 38, TXT, 'left', 700); });
+    if (t > .86) dragao(1160, 360, 120);
+  }
+};
+
+// ---------- gravação
+window.gravar = async function () {
+  const roteiro = await (await fetch('narracao.json')).json();
+  for (const n of ['01-abertura', '02-provedores', '03-lista', '05-chave-colada']) {
+    const i = new Image(); i.src = `telas/${n}.png`; await i.decode(); IMG[n] = i;
+  }
+  const audio = new AudioContext({ sampleRate: 48000 }), saida = audio.createMediaStreamDestination();
+  const sons = [];
+  for (const c of roteiro) sons.push(await audio.decodeAudioData(await (await fetch(`../voz/${c.id}.wav`)).arrayBuffer()));
+  const FOLGA = 1.0, inicios = []; let total = 0;
+  sons.forEach(s => { inicios.push(total); total += s.duration + FOLGA; });
+
+  const fluxo = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...saida.stream.getAudioTracks()]);
+  const tipo = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4'].find(t => MediaRecorder.isTypeSupported(t));
+  if (!tipo) throw new Error('Este Chrome não grava MP4');
+  const gravador = new MediaRecorder(fluxo, { mimeType: tipo, videoBitsPerSecond: 800000, audioBitsPerSecond: 96000 });
+  const partes = []; gravador.ondataavailable = e => e.data.size && partes.push(e.data);
+  await audio.resume();
+  const zero = audio.currentTime + .3;
+  sons.forEach((s, i) => { const f = audio.createBufferSource(); f.buffer = s; f.connect(saida); f.start(zero + inicios[i] + .4); });
+  gravador.start(1000);
+  await new Promise(fim => {
+    const quadro = () => {
+      const agora = Math.max(0, audio.currentTime - zero);
+      if (agora >= total) { clearInterval(relogio); fim(); return; }
+      let i = inicios.length - 1; while (inicios[i] > agora) i--;
+      const t = Math.min(1, (agora - inicios[i]) / sons[i].duration);
+      fundo(); CENAS[roteiro[i].id](t); passos(i, roteiro.length);
+    };
+    const relogio = setInterval(quadro, 1000 / 30);
+  });
+  await new Promise(ok => { gravador.onstop = ok; gravador.stop(); });
+  const blob = new Blob(partes, { type: 'video/mp4' });
+  const b64 = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(blob); });
+  return { b64, tipo, segundos: total, inicios, duracoes: sons.map(s => s.duration) };
+};
+// usado só para conferir uma cena parada
+window.mostrar = async function (id, t) {
+  for (const n of ['01-abertura', '02-provedores', '03-lista', '05-chave-colada']) {
+    if (!IMG[n]) { const i = new Image(); i.src = `telas/${n}.png`; await i.decode(); IMG[n] = i; }
+  }
+  fundo(); CENAS[id](t); passos(0, 11); return cv.toDataURL('image/png').split(',')[1];
+};
+</script>
+</html>
