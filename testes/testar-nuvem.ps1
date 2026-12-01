@@ -32,7 +32,24 @@ if ($Fase -eq 'instalar') {
   Assert 'programa instalado' ([bool](Find-Goose))
   Assert 'configuração criada' (Test-Path -LiteralPath $c.Config)
   Assert 'modo que pergunta ligado' ([Environment]::GetEnvironmentVariable('GOOSE_MODE', 'User') -eq 'smart_approve')
-  Assert 'atalho criado' (Test-Path -LiteralPath $c.Atalho)
+  Assert 'atalhos criados' ((Test-Path -LiteralPath $c.Atalho) -and (Test-Path -LiteralPath $c.AtalhoIAs))
+  Assert 'Python portátil instalado' (Test-Path -LiteralPath (Join-Path $c.Python 'pythonw.exe'))
+  Assert 'Goose ligado ao Dragão' (([IO.File]::ReadAllText($c.Config)).StartsWith($c.BlocoConfig) -and (Test-Path -LiteralPath (Join-Path $c.Provedores 'custom_dragao.json')))
+  $py = Join-Path $c.Python 'python.exe'
+  & $py (Join-Path $PSScriptRoot 'test_dragao.py') | Out-Host
+  Assert 'testes do conector no Python portátil' ($LASTEXITCODE -eq 0)
+  & $py (Join-Path $PSScriptRoot 'conferir_rede.py') $c.App | Out-Host
+  Assert 'conexão segura com as quatro IAs de verdade' ($LASTEXITCODE -eq 0)
+  Start-Process -FilePath (Join-Path $c.Python 'pythonw.exe') -ArgumentList "`"$(Join-Path $c.App 'dragao.py')`" servir"
+  $ligado = $false
+  for ($i = 0; $i -lt 20 -and -not $ligado; $i++) {
+    Start-Sleep -Seconds 1
+    $ligado = try { (Invoke-RestMethod -Uri 'http://127.0.0.1:47821/saude' -TimeoutSec 3).app -eq 'dragao-azul' } catch { $false }
+  }
+  Assert 'ajudante liga' $ligado
+  Stop-Dragao $c
+  $resposta = try { Invoke-RestMethod -Uri 'http://127.0.0.1:47821/saude' -TimeoutSec 3 } catch { $null }
+  Assert 'ajudante desliga' (-not $resposta)
   Assert 'três habilidades copiadas' (@(Get-ChildItem -Path (Join-Path $c.Habilidades 'dragao-*\SKILL.md')).Count -eq 3)
   Assert 'instruções em português' (Test-Path -LiteralPath $c.Dicas[0])
   Assert 'pasta de trabalho com exemplos' (Test-Path -LiteralPath (Join-Path $c.Trabalho 'Como pedir.txt'))
@@ -56,7 +73,10 @@ else {
 
   Assert 'desinstalação termina sem erro' ((Invoke-Script 'desinstalar.ps1' @('-Automatico')) -eq 0)
   Assert 'programa removido' (-not (Find-Goose))
-  Assert 'atalho removido' (-not (Test-Path -LiteralPath $c.Atalho))
+  Assert 'atalhos removidos' (-not (Test-Path -LiteralPath $c.Atalho) -and -not (Test-Path -LiteralPath $c.AtalhoIAs))
+  Assert 'programa do Dragão removido' (-not (Test-Path -LiteralPath $c.App) -and -not (Test-Path -LiteralPath $c.Python))
+  Assert 'chaves apagadas' (-not (Test-Path -LiteralPath (Join-Path $c.Dados 'chaves.dat')))
+  Assert 'Goose desligado do Dragão' (-not (([IO.File]::ReadAllText($c.Config)).Contains('custom_dragao')))
   Assert 'modo anterior restaurado' (-not [Environment]::GetEnvironmentVariable('GOOSE_MODE', 'User'))
   Assert 'documentos da pessoa preservados' (Test-Path -LiteralPath $documento)
 }

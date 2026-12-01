@@ -7,7 +7,9 @@ $DA = @{
   GooseUrl = 'https://github.com/aaif-goose/goose/releases/download/v1.61.1/Goose-win32-x64-setup.exe'
   GooseSha256 = 'ded145451e483a75e523457df4134de368c5b05e5b13e47e7c82ba0eb437cc6d'
   GooseBytes = 163462776
-  PaginaChave = 'https://aistudio.google.com/apikey'
+  PythonArquivo = 'python-3.13.17-embed-amd64.zip'
+  PythonUrl = 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip'
+  PythonSha256 = '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38'
 }
 
 function Get-DragaoCaminhos {
@@ -22,6 +24,11 @@ function Get-DragaoCaminhos {
     Dicas     = @((Join-Path $env:USERPROFILE '.config\goose\.goosehints'),
                   (Join-Path $env:APPDATA 'Block\goose\config\.goosehints'))
     Habilidades = Join-Path $env:USERPROFILE '.agents\skills'
+    App        = Join-Path $dados 'app'
+    Python     = Join-Path $dados 'python'
+    Provedores = Join-Path $env:APPDATA 'Block\goose\config\custom_providers'
+    AtalhoIAs  = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Dragão Azul - IAs.lnk'
+    BlocoConfig = "active_provider: custom_dragao`nproviders:`n  custom_dragao:`n    enabled: true`n    model: dragao`n    configured: true`n"
   }
 }
 
@@ -53,6 +60,34 @@ function Test-Internet {
     $null = Invoke-WebRequest -Uri 'https://github.com' -Method Head -UseBasicParsing -TimeoutSec 20
     return $true
   } catch { return $false }
+}
+
+# Baixa um arquivo oficial e só aceita se a assinatura SHA-256 for a esperada.
+function Get-Conferido([string]$url, [string]$sha256, [string]$nome) {
+  $pasta = Join-Path $env:TEMP 'DragaoAzul'
+  New-Item -ItemType Directory -Force -Path $pasta | Out-Null
+  $arquivo = Join-Path $pasta $nome
+  if ((Test-Path -LiteralPath $arquivo) -and ((Get-FileHash -LiteralPath $arquivo -Algorithm SHA256).Hash -eq $sha256)) { return $arquivo }
+  & "$env:SystemRoot\System32\curl.exe" --location --fail --retry 3 --progress-bar --output $arquivo $url | Out-Host
+  if ($LASTEXITCODE -ne 0) { throw 'O download falhou. Confira a internet e rode o instalador de novo.' }
+  if ((Get-FileHash -LiteralPath $arquivo -Algorithm SHA256).Hash -ne $sha256) {
+    Remove-Item -LiteralPath $arquivo -Force
+    throw 'O arquivo baixado não é o original (assinatura diferente). Apaguei por segurança.'
+  }
+  return $arquivo
+}
+
+# Desliga o ajudante do Dragão, se estiver ligado.
+function Stop-Dragao($c) {
+  $py = Join-Path $c.Python 'python.exe'
+  $programa = Join-Path $c.App 'dragao.py'
+  if ((Test-Path -LiteralPath $py) -and (Test-Path -LiteralPath $programa)) {
+    try { & $py $programa parar | Out-Null } catch {}
+  }
+  Start-Sleep -Seconds 1
+  Get-Process -Name 'python', 'pythonw' -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -and $_.Path.StartsWith($c.Python, [StringComparison]::OrdinalIgnoreCase) } |
+    Stop-Process -Force -ErrorAction SilentlyContinue
 }
 
 # Só LÊ o computador. Não muda nada.

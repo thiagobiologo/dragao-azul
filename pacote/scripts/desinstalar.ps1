@@ -18,6 +18,26 @@ try {
   $e = Get-Content -LiteralPath $c.Estado -Raw -Encoding utf8 | ConvertFrom-Json
 
   Get-Process -Name 'Goose' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Stop-Dragao $c
+
+  # Desliga o Goose do Dragão sem apagar outras escolhas.
+  if (Test-Path -LiteralPath $c.Config) {
+    $texto = [IO.File]::ReadAllText($c.Config)
+    $limpo = $texto -replace '(?m)^active_provider:\s*custom_dragao\s*\r?\n', ''
+    $limpo = $limpo -replace '(?m)^  custom_dragao:\s*\r?\n(    .*\r?\n)+', ''
+    $limpo = $limpo -replace '(?m)^providers:\s*(\{\})?\s*\r?\n(?=\S|\z)', ''
+    if ($limpo -ne $texto) { [IO.File]::WriteAllText($c.Config, $limpo, (New-Object Text.UTF8Encoding($false))) }
+  }
+  $definicao = Join-Path $c.Provedores 'custom_dragao.json'
+  if (Test-Path -LiteralPath $definicao) { Remove-Item -LiteralPath $definicao -Force }
+  foreach ($pasta in @($c.App, $c.Python)) {
+    if (Test-Path -LiteralPath $pasta) { Remove-Item -LiteralPath $pasta -Recurse -Force }
+  }
+  # Apaga as chaves guardadas e os registros do Dragão.
+  foreach ($nome in 'chaves.dat', 'chaves.tmp', 'segredo.txt', 'app.json', 'uso.json', 'gateway.log', 'gateway.log.antigo') {
+    $arquivo = Join-Path $c.Dados $nome
+    if (Test-Path -LiteralPath $arquivo) { Remove-Item -LiteralPath $arquivo -Force }
+  }
 
   if ($e.instalouGoose) {
     $goose = Find-Goose
@@ -44,12 +64,14 @@ try {
       Remove-Item -LiteralPath $arquivo -Force
     }
   }
-  if (Test-Path -LiteralPath $c.Atalho) { Remove-Item -LiteralPath $c.Atalho -Force }
+  foreach ($atalho in @($c.Atalho, $c.AtalhoIAs)) {
+    if (Test-Path -LiteralPath $atalho) { Remove-Item -LiteralPath $atalho -Force }
+  }
   Remove-Item -LiteralPath $c.Estado -Force
 
   Write-Bom 'Dragão Azul desinstalado.'
   Write-Host "  Ficaram: seus documentos em $($c.Trabalho) e as conversas/configurações do Goose."
-  Write-Host '  Se criou uma chave de IA, pode apagá-la no mesmo site onde criou.'
+  Write-Host '  As chaves guardadas aqui foram apagadas. Você também pode apagá-las nos sites onde criou.'
   exit 0
 } catch {
   Write-Ruim "Não consegui desinstalar tudo: $($_.Exception.Message)"

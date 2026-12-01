@@ -20,6 +20,11 @@ try {
   $linhas += "Modo de seguranca: $([Environment]::GetEnvironmentVariable('GOOSE_MODE','User'))"
   $linhas += "Configuracao existe: $(Test-Path -LiteralPath $c.Config)"
   $linhas += "Atalho existe: $(Test-Path -LiteralPath $c.Atalho)"
+  $linhas += "Programa do Dragao existe: $(Test-Path -LiteralPath (Join-Path $c.App 'dragao.py'))"
+  $ligado = try { (Invoke-RestMethod -Uri 'http://127.0.0.1:47821/saude' -TimeoutSec 3).app -eq 'dragao-azul' } catch { $false }
+  $linhas += "Ajudante ligado agora: $ligado"
+  $conexoes = Join-Path $c.Dados 'gateway.log'
+  if (Test-Path -LiteralPath $conexoes) { $linhas += ''; $linhas += 'Ultimas conexoes com as IAs:'; $linhas += Get-Content -LiteralPath $conexoes -Encoding utf8 -Tail 30 }
   $linhas += ''
   $linhas += 'Ultimas linhas do registro de instalacao:'
   if (Test-Path -LiteralPath $c.Registro) { $linhas += Get-Content -LiteralPath $c.Registro -Encoding utf8 -Tail 30 }

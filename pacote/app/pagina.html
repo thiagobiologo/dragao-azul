@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragão Azul - IAs</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font:18px/1.5 "Segoe UI",system-ui,sans-serif; background:#f3f6fb; color:#1f2937; }
+  header { background:#0d1b33; color:#fff; padding:22px 16px; text-align:center; }
+  h1 { margin:0; font-size:1.7rem; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  .cartao { background:#fff; border-radius:14px; padding:18px 20px; margin:14px 0; box-shadow:0 2px 10px rgba(13,27,51,.08); }
+  .linha { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .nome { font-weight:700; font-size:1.2rem; }
+  .selo { border-radius:20px; padding:2px 12px; font-size:.85rem; background:#e5e7eb; }
+  .selo.ok { background:#dcfce7; color:#166534; }
+  .selo.uso { background:#dbeafe; color:#1e40af; }
+  .barra { height:12px; border-radius:8px; background:#e5e7eb; margin:10px 0 4px; overflow:hidden; }
+  .barra div { height:100%; background:#1d5fd0; }
+  .barra div.pouco { background:#f59e0b; }
+  small { color:#5b6678; }
+  button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:10px 18px; background:#1d5fd0; color:#fff; cursor:pointer; margin-top:10px; }
+  button.leve { background:#e5e7eb; color:#1f2937; font-weight:400; font-size:.95rem; }
+  button:focus-visible { outline:4px solid #ffd21f; }
+  input { font:inherit; width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:10px; margin-top:8px; }
+  .aviso { margin-top:10px; padding:10px 14px; background:#fef3c7; border-radius:10px; }
+  details { margin-top:8px; }
+</style>
+</head>
+<body>
+<header><h1>Dragão Azul</h1><div>Conecte as inteligências artificiais grátis. Quanto mais, melhor.</div></header>
+<main>
+  <div class="cartao" id="resumo">Carregando...</div>
+  <div id="lista"></div>
+  <div class="cartao"><small>As chaves ficam guardadas só neste computador, protegidas pelo Windows. A porcentagem é o que resta hoje; quando diz “estimativa”, é uma conta aproximada. Quando uma IA acaba, o Dragão passa sozinho para a próxima. Não escreva dados de banco, saúde, alunos ou da empresa.</small></div>
+</main>
+<script>
+const CHAVE = '__CHAVE_PAGINA__';
+const PASSOS = {
+  gemini: 'Entre com a conta Google, aceite os termos, clique para criar uma chave e depois em copiar.',
+  groq: 'Entre (pode usar a conta Google), aceite os termos, crie uma chave (API Key) e clique em copiar.',
+  nvidia: 'Entre ou crie a conta, aceite os termos, gere uma chave (API Key) e clique em copiar.',
+  openrouter: 'Entre na sua conta e clique em autorizar. O Dragão recebe a chave sozinho.'
+};
+const desenhado = {};
+async function api(caminho, dados) {
+  const r = await fetch(caminho, { method: dados ? 'POST' : 'GET', headers: { 'X-Dragao': CHAVE, 'Content-Type': 'application/json' }, body: dados ? JSON.stringify(dados) : undefined });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function el(tag, texto, classe) { const e = document.createElement(tag); if (texto !== undefined) e.textContent = texto; if (classe) e.className = classe; return e; }
+function botao(texto, acao, classe) { const b = el('button', texto, classe); b.type = 'button'; b.onclick = acao; return b; }
+
+function cartao(ia, captura) {
+  const c = el('div', undefined, 'cartao'); c.id = 'ia-' + ia.id;
+  const topo = el('div', undefined, 'linha'); topo.append(el('span', ia.nome, 'nome'));
+  topo.append(el('span', ia.em_uso ? 'em uso agora' : ia.conectada ? 'conectada' : 'não conectada', 'selo' + (ia.em_uso ? ' uso' : ia.conectada ? ' ok' : '')));
+  c.append(topo);
+  if (ia.conectada) {
+    const barra = el('div', undefined, 'barra'), cheio = el('div', undefined, ia.resta < 25 ? 'pouco' : ''); cheio.style.width = ia.resta + '%'; barra.append(cheio); c.append(barra);
+    c.append(el('small', `Resta ${ia.resta}%${ia.estimado ? ' (estimativa)' : ''} · ${ia.pedidos} pedido(s) hoje` + (ia.pausa_min ? ` · ${ia.motivo}, volta em ${ia.pausa_min} min` : '')));
+    c.append(el('br'));
+    c.append(botao('Desconectar', async () => { if (confirm('Desconectar ' + ia.nome + '?')) { await api('/api/remover', { provedor: ia.id }); atualizar(); } }, 'leve'));
+    return c;
+  }
+  c.append(el('div', PASSOS[ia.id] || ''));
+  if (ia.id === 'openrouter') {
+    c.append(botao('Entrar e conectar', () => { location.href = '/openrouter/entrar'; }));
+  } else {
+    c.append(botao('Abrir a página e pegar a chave', () => { window.open(ia.pagina, '_blank', 'noopener'); api('/api/capturar', { provedor: ia.id }).then(atualizar); }));
+  }
+  if (captura.provedor === ia.id && captura.fase !== 'parada') {
+    const texto = captura.fase === 'esperando' ? (captura.mensagem || 'Esperando você clicar em copiar. Assim que copiar, eu pego, testo e guardo sozinho.') : captura.fase === 'testando' ? 'Achei a chave. Testando...' : captura.mensagem;
+    c.append(el('div', texto, 'aviso'));
+    if (captura.fase === 'esperando') c.append(botao('Cancelar', () => api('/api/cancelar', {}).then(atualizar), 'leve'));
+  }
+  const d = el('details'); d.append(el('summary', 'Não pegou sozinho? Cole aqui'));
+  const campo = el('input'); campo.type = 'password'; campo.placeholder = 'Cole a chave'; campo.autocomplete = 'off';
+  d.append(campo, botao('Testar e guardar', async () => { const r = await api('/api/chave', { provedor: ia.id, chave: campo.value }); campo.value = ''; alert(r.mensagem); atualizar(); }));
+  c.append(d);
+  return c;
+}
+
+async function atualizar() {
+  let e;
+  try { e = await api('/api/estado'); } catch { document.getElementById('resumo').textContent = 'O Dragão foi desligado ou reiniciado. Feche esta página e abra o atalho de novo.'; return; }
+  const n = e.ias.filter(i => i.conectada).length;
+  const aberto = location.search.includes('login=falhou') ? ' A entrada no OpenRouter não deu certo, tente de novo.' : '';
+  document.getElementById('resumo').textContent = (n === 0 ? 'Nenhuma IA conectada ainda. Comece pela primeira da lista.' : `${n} IA(s) conectada(s). Já pode usar o programa.`) + aberto;
+  const lista = document.getElementById('lista');
+  for (const ia of e.ias) {
+    const cap = e.captura.provedor === ia.id ? e.captura : { provedor: null, fase: 'parada' };
+    const marca = JSON.stringify([ia, cap]);
+    const antigo = document.getElementById('ia-' + ia.id);
+    if (desenhado[ia.id] === marca) continue;          // não redesenha à toa (não apaga o que está sendo colado)
+    if (antigo && antigo.querySelector('input') === document.activeElement) continue;
+    desenhado[ia.id] = marca;
+    const novo = cartao(ia, cap);
+    if (antigo) antigo.replaceWith(novo); else lista.append(novo);
+  }
+}
+atualizar();
+setInterval(atualizar, 2000);
+</script>
+</body>
+</html>

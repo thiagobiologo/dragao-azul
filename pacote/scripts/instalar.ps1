@@ -40,45 +40,33 @@ try {
   if ($Teste) { Write-Aviso 'MODO DE TESTE: nada será baixado nem alterado.' }
 
   Write-Host ''
-  Write-Host 'Passo 1 de 5: conferindo o computador' -ForegroundColor White
+  Write-Host 'Passo 1 de 6: conferindo o computador' -ForegroundColor White
   $d = Get-DragaoDiagnostico
   Show-Diagnostico $d
   if (-not $d.PodeInstalar) { Add-Registro 'PC reprovado na verificacao'; exit 2 }
 
   if (-not $Automatico -and -not $Teste) {
     Write-Host ''
-    Write-Host '  Vou baixar o programa Goose (cerca de 156 MB) do site oficial e preparar tudo.'
+    Write-Host '  Vou baixar o Goose (cerca de 156 MB) e o Python portátil (11 MB), dos sites oficiais.'
     Write-Host '  O Goose é um projeto livre (licença Apache 2.0). Ao usar, você aceita os termos dele.'
     $null = Read-Host '  Aperte ENTER para continuar (ou feche a janela para desistir)'
   }
   $estado = Read-Estado
 
   Write-Host ''
-  Write-Host 'Passo 2 de 5: baixando o programa' -ForegroundColor White
+  Write-Host 'Passo 2 de 6: baixando o programa' -ForegroundColor White
   $goose = Find-Goose
   if ($goose) {
     Write-Bom 'O Goose já está instalado. Não vou baixar de novo.'
   } elseif ($Teste) {
     Write-Host "  (teste) baixaria $($DA.GooseUrl) e conferiria a assinatura SHA-256"
   } else {
-    $pasta = Join-Path $env:TEMP 'DragaoAzul'
-    New-Item -ItemType Directory -Force -Path $pasta | Out-Null
-    $arquivo = Join-Path $pasta $DA.GooseArquivo
-    $confere = (Test-Path -LiteralPath $arquivo) -and
-               ((Get-FileHash -LiteralPath $arquivo -Algorithm SHA256).Hash -eq $DA.GooseSha256)
-    if (-not $confere) {
-      & "$env:SystemRoot\System32\curl.exe" --location --fail --retry 3 --progress-bar --output $arquivo $DA.GooseUrl
-      if ($LASTEXITCODE -ne 0) { throw 'O download falhou. Confira a internet e rode o instalador de novo.' }
-      if ((Get-FileHash -LiteralPath $arquivo -Algorithm SHA256).Hash -ne $DA.GooseSha256) {
-        Remove-Item -LiteralPath $arquivo -Force
-        throw 'O arquivo baixado não é o original (assinatura diferente). Apaguei por segurança.'
-      }
-    }
+    $arquivo = Get-Conferido $DA.GooseUrl $DA.GooseSha256 $DA.GooseArquivo
     Write-Bom 'Arquivo original conferido.'
     Add-Registro "Download conferido: $($DA.GooseArquivo) $($DA.GooseVersao)"
 
     Write-Host ''
-    Write-Host 'Passo 3 de 5: instalando (aguarde, pode levar alguns minutos)' -ForegroundColor White
+    Write-Host 'Passo 3 de 6: instalando (aguarde, pode levar alguns minutos)' -ForegroundColor White
     $p = Start-Process -FilePath $arquivo -ArgumentList '/S' -Wait -PassThru
     for ($i = 0; $i -lt 30 -and -not (Find-Goose); $i++) { Start-Sleep -Seconds 2 }
     $goose = Find-Goose
@@ -90,7 +78,7 @@ try {
   }
 
   Write-Host ''
-  Write-Host 'Passo 4 de 5: configurando sozinho' -ForegroundColor White
+  Write-Host 'Passo 4 de 6: configurando sozinho' -ForegroundColor White
   # Faz a assistente PERGUNTAR antes de mudar arquivos.
   $modo = [Environment]::GetEnvironmentVariable('GOOSE_MODE', 'User')
   if ($modo -ne 'smart_approve') {
@@ -104,7 +92,17 @@ try {
   Write-Bom 'Segurança: pergunta antes de alterar arquivos.'
 
   $config = Get-Content -LiteralPath (Join-Path $pacote 'arquivos\config.yaml') -Raw -Encoding utf8
-  New-SeNaoExistir $c.Config $config $estado
+  if (-not (Test-Path -LiteralPath $c.Config)) {
+    New-SeNaoExistir $c.Config ($c.BlocoConfig + $config.Replace("`r`n", "`n")) $estado
+  } else {
+    $atual = [IO.File]::ReadAllText($c.Config)
+    if ($atual -notmatch '(?m)^(active_provider|providers|GOOSE_PROVIDER)\s*:') {
+      if ($Teste) { Write-Host '  (teste) ligaria o Goose ao Dragão' }
+      else { [IO.File]::WriteAllText($c.Config, $c.BlocoConfig + $atual, (New-Object Text.UTF8Encoding($false))) }
+    } elseif ($atual -notmatch 'custom_dragao') {
+      Write-Aviso 'Seu Goose já usa outra IA. Não mudei. Para usar o Dragão, escolha "Dragao Azul" nos provedores.'
+    }
+  }
 
   $dicas = Get-Content -LiteralPath (Join-Path $pacote 'arquivos\instrucoes.txt') -Raw -Encoding utf8
   foreach ($destino in $c.Dicas) { New-SeNaoExistir $destino $dicas $estado }
@@ -119,29 +117,49 @@ try {
   Write-Bom 'Idioma, habilidades e pasta de trabalho prontos.'
 
   Write-Host ''
-  Write-Host 'Passo 5 de 5: criando o atalho' -ForegroundColor White
-  if ($Teste) { Write-Host "  (teste) criaria o atalho $($c.Atalho)" }
+  Write-Host 'Passo 5 de 6: preparando as inteligências artificiais' -ForegroundColor White
+  if ($Teste) { Write-Host "  (teste) baixaria $($DA.PythonUrl) e copiaria o programa do Dragão" }
   else {
-    New-Item -ItemType Directory -Force -Path $c.Trabalho | Out-Null
-    $s = (New-Object -ComObject WScript.Shell).CreateShortcut($c.Atalho)
-    $s.TargetPath = $goose
-    $s.WorkingDirectory = $c.Trabalho
-    $s.Description = 'Dragão Azul - sua assistente'
-    $s.Save()
-    Write-Bom 'Atalho "Dragão Azul" criado na área de trabalho.'
+    Stop-Dragao $c
+    $py = Join-Path $c.Python 'python.exe'
+    if (-not (Test-Path -LiteralPath $py)) {
+      $zip = Get-Conferido $DA.PythonUrl $DA.PythonSha256 $DA.PythonArquivo
+      Expand-Archive -LiteralPath $zip -DestinationPath $c.Python -Force
+    }
+    New-Item -ItemType Directory -Force -Path $c.App, $c.Trabalho | Out-Null
+    Copy-Item -Path (Join-Path $pacote 'app\*') -Destination $c.App -Force
+    & $py (Join-Path $c.App 'dragao.py') preparar --goose $goose --trabalho $c.Trabalho --provedores $c.Provedores
+    if ($LASTEXITCODE -ne 0) { throw 'Não consegui preparar o programa do Dragão.' }
+    Write-Bom 'Troca automática e medidor prontos.'
+  }
+
+  Write-Host ''
+  Write-Host 'Passo 6 de 6: criando os atalhos' -ForegroundColor White
+  if ($Teste) { Write-Host "  (teste) criaria os atalhos $($c.Atalho) e $($c.AtalhoIAs)" }
+  else {
+    $pyw = Join-Path $c.Python 'pythonw.exe'
+    $programa = Join-Path $c.App 'dragao.py'
+    foreach ($a in @(@($c.Atalho, 'abrir', 'Dragão Azul - sua assistente'), @($c.AtalhoIAs, 'ias', 'Conectar IAs e ver o medidor'))) {
+      $s = (New-Object -ComObject WScript.Shell).CreateShortcut($a[0])
+      $s.TargetPath = $pyw
+      $s.Arguments = "`"$programa`" $($a[1])"
+      $s.WorkingDirectory = $c.Trabalho
+      $s.IconLocation = "$goose,0"
+      $s.Description = $a[2]
+      $s.Save()
+    }
+    Write-Bom 'Atalhos "Dragão Azul" e "Dragão Azul - IAs" criados na área de trabalho.'
     Add-Registro 'Instalacao concluida'
   }
 
   Write-Titulo 'PRONTO!'
-  Write-Host '  Falta só uma coisa que ninguém pode fazer por você: ligar a inteligência artificial.'
-  Write-Host '  1. Na página que vai abrir, entre com sua conta Google e crie uma chave.'
-  Write-Host '  2. Copie a chave.'
-  Write-Host '  3. No programa, clique em "Connect to a Provider", escreva Google'
-  Write-Host '     e escolha "Google Gemini (API Key)". Cole a chave e clique em "Continue".'
-  Write-Host '  Nunca mande essa chave para ninguém.'
+  Write-Host '  Falta só ligar as inteligências artificiais, na página que vai abrir:'
+  Write-Host '  - OpenRouter: entre na conta e autorize. Pronto.'
+  Write-Host '  - Google, Groq e NVIDIA: clique no botão, entre, crie a chave e clique em copiar.'
+  Write-Host '    O Dragão pega a chave sozinho.'
+  Write-Host '  Nunca mande uma chave para ninguém.'
   if (-not $NaoAbrir -and -not $Teste) {
-    Start-Process -FilePath $goose -WorkingDirectory $c.Trabalho
-    Start-Process $DA.PaginaChave
+    Start-Process -FilePath (Join-Path $c.Python 'pythonw.exe') -ArgumentList "`"$(Join-Path $c.App 'dragao.py')`" abrir"
   }
   exit 0
 } catch {

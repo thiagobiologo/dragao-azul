@@ -29,12 +29,13 @@ jobs:
       - name: Instalar e conferir
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File testes\testar-nuvem.ps1 -Pacote "$PWD\extraido\Dragao-Azul" -Fase instalar
-      - name: Fotografar as telas do programa
-        continue-on-error: true
+      - name: Conversa de ponta a ponta com IAs de mentira
         run: |
           python -m pip install --quiet playwright pillow
-          python testes/fotografar.py
+          python testes/ponta_a_ponta.py
+
       - name: Ajuda e desinstalação
+        if: always()
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File testes\testar-nuvem.ps1 -Pacote "$PWD\extraido\Dragao-Azul" -Fase desinstalar
       - name: Guardar resultados
