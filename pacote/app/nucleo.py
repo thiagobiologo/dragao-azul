@@ -41,7 +41,7 @@ PROVEDORES = {
         "pagina": "https://console.groq.com/keys",
         "formato": r"gsk_[0-9A-Za-z]{30,100}",
         "modelos": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"],
-        "reserva": None,
+        "reserva": r"^(openai/gpt-oss-[0-9]+b|llama-[0-9.]+-[0-9]+b.*|qwen/qwen[0-9].*)$",
         "limite_dia": 1000,
     },
     "openrouter": {
@@ -58,8 +58,8 @@ PROVEDORES = {
         "base": "https://integrate.api.nvidia.com/v1",
         "pagina": "https://build.nvidia.com/settings/api-keys",
         "formato": r"nvapi-[0-9A-Za-z_\-]{30,120}",
-        "modelos": ["deepseek-ai/deepseek-v4.1-flash", "mistralai/mistral-large-4"],
-        "reserva": r"^(deepseek-ai/deepseek.*flash|meta/llama.*instruct)$",
+        "modelos": ["nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-ultra-550b-a55b", "z-ai/glm-5.3-flash"],
+        "reserva": r"^(z-ai/glm.*flash|nvidia/nemotron-[0-9.]+-(lightning|ultra|super)(?!.*(vl|safety|embed)).*)$",
         "limite_dia": 1000,
     },
 }
@@ -196,16 +196,28 @@ class Dragao:
         achado = re.fullmatch(self.provedores[provedor]["formato"], (texto or "").strip())
         return achado.group(0) if achado else None
 
-    def _escolher_modelo(self, provedor: str, ids: list) -> str | None:
+    def candidatos(self, provedor: str, ids: list) -> list:
+        """Modelos gratuitos conhecidos que a IA diz ter agora, do preferido ao reserva."""
         info = self.provedores[provedor]
         ids = [i.split("models/", 1)[-1] for i in ids]
-        for modelo in info["modelos"]:
-            if modelo in ids:
-                return modelo
+        escolhidos = [m for m in info["modelos"] if m in ids]
         if info.get("reserva"):
-            parecidos = sorted((i for i in ids if re.search(info["reserva"], i)), reverse=True)
-            if parecidos:
-                return parecidos[0]
+            escolhidos += sorted((i for i in ids if i not in escolhidos and re.search(info["reserva"], i)), reverse=True)
+        return escolhidos
+
+    def _provar(self, base: str, chave: str, modelos: list) -> str | None:
+        """Faz um pedido mínimo; pula modelo que saiu do ar (404 ou 410)."""
+        for modelo in modelos[:5]:
+            try:
+                _pedir(base + "/chat/completions", chave,
+                       {"model": modelo, "max_tokens": 1, "messages": [{"role": "user", "content": "oi"}]}, 90).close()
+                return modelo
+            except urllib.error.HTTPError as e:
+                if e.code == 429:  # chave aceita, só está sem cota agora
+                    return modelo
+                if e.code not in (404, 410):
+                    raise
+                self.anotar(f"modelo fora do ar: {modelo}")
         return None
 
     def conectar(self, provedor: str, chave: str) -> tuple:
@@ -222,20 +234,18 @@ class Dragao:
             else:
                 with _pedir(info["base"] + "/models", chave) as r:
                     ids = [m.get("id", "") for m in json.load(r).get("data", [])]
-                modelo = self._escolher_modelo(provedor, ids)
+                modelos = self.candidatos(provedor, ids)
+                if provedor == "nvidia":  # a lista de modelos da NVIDIA é aberta; só um pedido prova a chave
+                    modelo = self._provar(info["base"], chave, modelos)
+                else:
+                    modelo = modelos[0] if modelos else None
                 if not modelo:
                     return False, "A chave abriu, mas não achei um modelo grátis conhecido. Peça ajuda."
-                if provedor == "nvidia":  # a lista de modelos da NVIDIA é aberta; só um pedido prova a chave
-                    _pedir(info["base"] + "/chat/completions", chave,
-                           {"model": modelo, "max_tokens": 1, "messages": [{"role": "user", "content": "oi"}]}, 90).close()
         except urllib.error.HTTPError as e:
-            if e.code == 429 and provedor == "nvidia" and modelo:
-                pass  # chave aceita, só está sem cota agora
-            else:
-                self.anotar(f"conectar {provedor}: HTTP {e.code}")
-                if e.code in (400, 401, 403):
-                    return False, "A IA recusou essa chave. Crie outra e copie de novo."
-                return False, f"A IA respondeu com erro {e.code}. Tente de novo em alguns minutos."
+            self.anotar(f"conectar {provedor}: HTTP {e.code}")
+            if e.code in (400, 401, 403):
+                return False, "A IA recusou essa chave. Crie outra e copie de novo."
+            return False, f"A IA respondeu com erro {e.code}. Tente de novo em alguns minutos."
         except (urllib.error.URLError, TimeoutError, OSError, ValueError):
             self.anotar(f"conectar {provedor}: sem resposta")
             return False, "Não consegui falar com a IA. Confira a internet e tente de novo."
@@ -294,7 +304,7 @@ class Dragao:
         codigo = erro.code
         if codigo == 401:
             self._pausar(provedor, 86400, "chave recusada: conecte de novo")
-        elif codigo in (402, 403, 404):
+        elif codigo in (402, 403, 404, 410):
             self._pausar(provedor, 6 * 3600, "indisponível para esta conta")
         elif codigo == 429:
             try:

@@ -169,6 +169,13 @@ class Troca(Base):
         self.assertIn("Nenhuma das intel", json.loads(texto.split("data: ")[1])["choices"][0]["delta"]["content"])
         self.assertEqual(len(self.chamadas()) - antes, 4)
 
+    def test_modelo_fora_do_ar_tenta_o_proximo(self):
+        self.d.provedores["nvidia"] = dict(self.d.provedores["nvidia"], modelos=["sumiu", "modelo-nvidia"])
+        self.ias.lista = ["sumiu", "modelo-nvidia"]
+        self.ias.sumidos = {"sumiu"}
+        self.conectar("nvidia")
+        self.assertEqual(self.d.cofre.ler()["nvidia"]["modelo"], "modelo-nvidia")
+
     def test_assinatura_do_gemini(self):
         pedido = {"messages": [{"role": "assistant", "tool_calls": [{"id": "1", "type": "function"}]}]}
         g = nucleo.Dragao.adaptar("gemini", "m", pedido)

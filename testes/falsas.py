@@ -14,6 +14,8 @@ class Falsas:
         self.erro: dict = {}             # ia -> código de erro forçado
         self.responder = None            # função(corpo) -> mensagem do assistente
         self.desafio = None
+        self.lista: list = []            # modelos extras anunciados
+        self.sumidos: set = set()        # modelos que respondem 410
         dono = self
 
         class Pedido(BaseHTTPRequestHandler):
@@ -35,7 +37,8 @@ class Falsas:
                 dono.pedidos.append((ia, "/".join(resto), None))
                 if self.headers.get("Authorization") != "Bearer " + CHAVE_BOA:
                     return self._json(401, {"error": "chave"})
-                return self._json(200, {"data": [{"id": "models/modelo-" + ia}, {"id": "outro-pago"}]})
+                extras = [{"id": m} for m in dono.lista]
+                return self._json(200, {"data": [{"id": "models/modelo-" + ia}, {"id": "outro-pago"}] + extras})
 
             def do_POST(self):
                 _, ia, *resto = self.path.split("/")
@@ -48,6 +51,8 @@ class Falsas:
                     if corpo["code"] == "codigo-bom" and desafio == dono.desafio:
                         return self._json(200, {"key": CHAVE_BOA})
                     return self._json(403, {"error": "codigo"})
+                if corpo.get("model") in dono.sumidos:
+                    return self._json(410, {"error": "modelo retirado"})
                 if ia in dono.erro:
                     return self._json(dono.erro[ia], {"error": {"message": "falha simulada"}}, {"retry-after": "30"})
                 mensagem = dono.responder(corpo) if dono.responder else {"content": "resposta de " + ia}
