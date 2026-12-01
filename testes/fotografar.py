@@ -77,8 +77,15 @@ def main() -> int:
             pagina.set_viewport_size({"width": 1280, "height": 800})
             foto(pagina, "01-abertura", textos)
             clicar(pagina, ["Connect to a Provider"], "02-provedores", textos)
-            if clicar(pagina, ["Google Gemini", "Gemini", "Google"], "03-google", textos):
-                clicar(pagina, ["Configure", "Connect", "Set up"], "04-google-chave", textos)
+            campo = pagina.locator("input").first
+            campo.click()
+            campo.press_sequentially("Google", delay=80)
+            foto(pagina, "03-lista", textos)
+            if clicar(pagina, ["Google Gemini"], "04-google-chave", textos):
+                chave = pagina.locator("input[type=password], input[placeholder*=KEY i]")
+                if chave.count():
+                    chave.first.fill("exemplo-de-chave-nao-real")
+                    foto(pagina, "05-chave-colada", textos)
         return 0
     finally:
         (SAIDA / "textos-das-telas.txt").write_text((FIM + FIM).join(textos), encoding="utf-8")
