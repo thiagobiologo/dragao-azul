@@ -1,0 +1,42 @@
+﻿APROVADO   verificar-pc aprova a mÃ¡quina
+APROVADO   modo de teste termina sem erro
+APROVADO   modo de teste nÃ£o instala nada
+APROVADO   modo de teste nÃ£o cria arquivos
+APROVADO   instalaÃ§Ã£o termina sem erro
+APROVADO   programa instalado
+APROVADO   configuraÃ§Ã£o criada
+APROVADO   modo que pergunta ligado
+APROVADO   atalhos criados
+APROVADO   Python portÃ¡til instalado
+APROVADO   Goose ligado ao DragÃ£o
+APROVADO   testes do conector no Python portÃ¡til
+APROVADO   conexÃ£o segura com as quatro IAs de verdade
+APROVADO   ajudante liga
+APROVADO   ajudante desliga
+APROVADO   o atalho liga o ajudante e abre o programa
+APROVADO   trÃªs habilidades copiadas
+APROVADO   instruÃ§Ãµes em portuguÃªs
+APROVADO   pasta de trabalho com exemplos
+APROVADO   rodar de novo termina sem erro
+APROVADO   rodar de novo nÃ£o altera a configuraÃ§Ã£o
+APROVADO   rodar de novo nÃ£o duplica registros
+APROVADO   a chave copiada foi capturada e conectada sozinha
+APROVADO   a chave foi apagada da área de transferência
+APROVADO   Goose abre direto, sem pedir provedor
+APROVADO   a conversa passa pelo Dragão e responde
+APROVADO   as instruções em português chegam à IA
+APROVADO   as habilidades do Dragão chegam à IA
+APROVADO   ferramentas de documentos (Word, Excel, PDF) ligadas
+APROVADO   pede permissão antes de criar o arquivo
+APROVADO   depois de permitir, o arquivo é criado
+APROVADO   pedir-ajuda termina sem erro
+APROVADO   relatÃ³rio de ajuda criado
+APROVADO   relatÃ³rio nÃ£o mostra a pasta do usuÃ¡rio
+APROVADO   desinstalaÃ§Ã£o termina sem erro
+APROVADO   programa removido
+APROVADO   atalhos removidos
+APROVADO   programa do DragÃ£o removido
+APROVADO   chaves apagadas
+APROVADO   Goose desligado do DragÃ£o
+APROVADO   modo anterior restaurado
+APROVADO   documentos da pessoa preservados

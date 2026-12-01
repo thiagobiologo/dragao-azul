@@ -1,0 +1,40 @@
+﻿RELATORIO DO DRAGAO AZUL (sem senhas e sem chaves)
+Data: 01/12/2026 14:23
+
+
+
+Windows        : Microsoft Windows Server 2025 Datacenter (compilação 26100)
+Processador    : AMD EPYC 9V74 80-Core Processor
+Arquitetura    : AMD64
+MemoriaGB      : 16
+EspacoLivreGB  : 25
+Virtualizacao  : True
+Internet       : True
+GooseInstalado : True
+Impede         : {}
+Avisos         : {}
+PodeInstalar   : True
+
+
+
+
+Goose encontrado: True
+Modo de seguranca: smart_approve
+Configuracao existe: True
+Atalho existe: True
+Programa do Dragao existe: True
+Ajudante ligado agora: False
+
+Ultimas conexoes com as IAs:
+2026-12-01 14:22:22 conectar groq: ok, modelo modelo-groq
+2026-12-01 14:22:53 groq: ok
+2026-12-01 14:22:53 groq: ok
+2026-12-01 14:22:56 groq: ok
+2026-12-01 14:22:57 groq: ok
+2026-12-01 14:22:58 groq: ok
+
+Ultimas linhas do registro de instalacao:
+2026-12-01T14:20:46  Download conferido: Goose-win32-x64-setup.exe 1.61.1
+2026-12-01T14:21:16  Goose instalado
+2026-12-01T14:21:20  Instalacao concluida
+2026-12-01T14:22:04  Instalacao concluida

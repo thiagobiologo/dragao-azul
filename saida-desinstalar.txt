@@ -1,0 +1,35 @@
+
+==============================================
+  Dragão Azul - Pedir ajuda
+==============================================
+  Windows .........: Microsoft Windows Server 2025 Datacenter (compilação 26100)
+  Processador .....: AMD EPYC 9V74 80-Core Processor
+  Memória .........: 16 GB
+  Espaço livre ....: 25 GB
+  Virtualização ...: ligada
+  Internet ........: funcionando
+
+  [OK]  RESULTADO: PODE INSTALAR.
+
+  [OK]  Criei o arquivo "pedido-de-ajuda.txt" na área de trabalho.
+  Mande esse arquivo para quem te enviou o Dragão Azul.
+APROVADO   pedir-ajuda termina sem erro
+APROVADO   relatÃ³rio de ajuda criado
+APROVADO   relatÃ³rio nÃ£o mostra a pasta do usuÃ¡rio
+
+==============================================
+  Dragão Azul - Desinstalar
+==============================================
+  Seus documentos na pasta "Dragao Azul" NÃO serão apagados.
+  [OK]  Programa removido.
+  [OK]  Dragão Azul desinstalado.
+  Ficaram: seus documentos em C:\Users\runneradmin\Documents\Dragao Azul e as conversas/configurações do Goose.
+  As chaves guardadas aqui foram apagadas. Você também pode apagá-las nos sites onde criou.
+APROVADO   desinstalaÃ§Ã£o termina sem erro
+APROVADO   programa removido
+APROVADO   atalhos removidos
+APROVADO   programa do DragÃ£o removido
+APROVADO   chaves apagadas
+APROVADO   Goose desligado do DragÃ£o
+APROVADO   modo anterior restaurado
+APROVADO   documentos da pessoa preservados

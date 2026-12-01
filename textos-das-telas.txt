@@ -1,0 +1,224 @@
+===== 01-ias-vazio =====
+Dragão Azul
+Conecte as inteligências artificiais grátis. Quanto mais, melhor.
+Nenhuma IA conectada ainda. Comece pela primeira da lista.
+Google Gemini
+não conectada
+Entre com a conta Google, aceite os termos, clique para criar uma chave e depois em copiar.
+Abrir a página e pegar a chave
+Não pegou sozinho? Cole aqui
+Groq
+não conectada
+Entre (pode usar a conta Google), aceite os termos, crie uma chave (API Key) e clique em copiar.
+Abrir a página e pegar a chave
+Não pegou sozinho? Cole aqui
+OpenRouter
+não conectada
+Entre na sua conta e clique em autorizar. O Dragão recebe a chave sozinho.
+Entrar e conectar
+Não pegou sozinho? Cole aqui
+NVIDIA
+não conectada
+Entre ou crie a conta, aceite os termos, gere uma chave (API Key) e clique em copiar.
+Abrir a página e pegar a chave
+Não pegou sozinho? Cole aqui
+As chaves ficam guardadas só neste computador, protegidas pelo Windows. A porcentagem é o que resta hoje; quando diz “estimativa”, é uma conta aproximada. Quando uma IA acaba, o Dragão passa sozinho para a próxima. Não escreva dados de banco, saúde, alunos ou da empresa.
+
+===== 02-ias-esperando =====
+Dragão Azul
+Conecte as inteligências artificiais grátis. Quanto mais, melhor.
+Nenhuma IA conectada ainda. Comece pela primeira da lista.
+Google Gemini
+não conectada
+Entre com a conta Google, aceite os termos, clique para criar uma chave e depois em copiar.
+Abrir a página e pegar a chave
+Não pegou sozinho? Cole aqui
+Groq
+não conectada
+Entre (pode usar a conta Google), aceite os termos, crie uma chave (API Key) e clique em copiar.
+Abrir a página e pegar a chave
+Esperando você clicar em copiar. Assim que copiar, eu pego, testo e guardo sozinho.
+Cancelar
+Não pegou sozinho? Cole aqui
+OpenRouter
+não conectada
+Entre na sua conta e clique em autorizar. O Dragão recebe a chave sozinho.
+Entrar e conectar
+Não pegou sozinho? Cole aqui
+NVIDIA
+não conectada
+Entre ou crie a conta, aceite os termos, gere uma chave (API Key) e clique em copiar.
+Abrir a página e pegar a chave
+Não pegou sozinho? Cole aqui
+As chaves ficam guardadas só neste computador, protegidas pelo Windows. A porcentagem é o que resta hoje; quando diz “estimativa”, é uma conta aproximada. Quando uma IA acaba, o Dragão passa sozinho para a próxima. Não escreva dados de banco, saúde, alunos ou da empresa.
+
+===== 03-ias-conectada =====
+Dragão Azul
+Conecte as inteligências artificiais grátis. Quanto mais, melhor.
+1 IA(s) conectada(s). Já pode usar o programa.
+Google Gemini
+não conectada
+Entre com a conta Google, aceite os termos, clique para criar uma chave e depois em copiar.
+Abrir a página e pegar a chave
+Não pegou sozinho? Cole aqui
+Groq
+conectada
+Resta 100% (estimativa) · 0 pedido(s) hoje
+Desconectar
+OpenRouter
+não conectada
+Entre na sua conta e clique em autorizar. O Dragão recebe a chave sozinho.
+Entrar e conectar
+Não pegou sozinho? Cole aqui
+NVIDIA
+não conectada
+Entre ou crie a conta, aceite os termos, gere uma chave (API Key) e clique em copiar.
+Abrir a página e pegar a chave
+Não pegou sozinho? Cole aqui
+As chaves ficam guardadas só neste computador, protegidas pelo Windows. A porcentagem é o que resta hoje; quando diz “estimativa”, é uma conta aproximada. Quando uma IA acaba, o Dragão passa sozinho para a próxima. Não escreva dados de banco, saúde, alunos ou da empresa.
+
+===== 04-goose-aberto =====
+New Chat
+Recipes
+Skills
+Apps
+Scheduler
+Extensions
+Session History
+CHATS
+No recent chats
+Settings
+2:22
+PM
+
+Good afternoon
+
+custom_dragao
+/
+dragao
+C:\Users\runneradmin
+$0.00
+0 / 128k
+8
+
+ferramentas oferecidas: analyze, apps__create_app, apps__delete_app, apps__iterate_app, apps__list_apps, computercontroller__docx_tool, computercontroller__pdf_tool, computercontroller__xlsx_tool, delegate, edit, extensionmanager__list_resources, extensionmanager__manage_extensions, extensionmanager__read_resource, extensionmanager__search_available_extensions, load, load_skill, memory__remember_memory, memory__remove_memory_category, memory__remove_specific_memory, memory__retrieve_memories, read_image, shell, tree, write
+
+===== 05-goose-respondeu =====
+New Chat
+Recipes
+Skills
+Apps
+Scheduler
+Extensions
+Session History
+CHATS
+OI-DO-DRAGAO
+Settings
+goose
+OI-DO-DRAGAO
+
+diga oi
+
+2:22 PM
+Edit
+Copy
+
+OI-DO-DRAGAO
+
+2:22 PM
+Copy
+custom_dragao
+/
+dragao
+C:\Users\runneradmin
+$0.00
+0 / 128k
+8
+
+ferramentas oferecidas: analyze, apps__create_app, apps__delete_app, apps__iterate_app, apps__list_apps, computercontroller__docx_tool, computercontroller__pdf_tool, computercontroller__xlsx_tool, delegate, edit, extensionmanager__list_resources, extensionmanager__manage_extensions, extensionmanager__read_resource, extensionmanager__search_available_extensions, load, load_skill, memory__remember_memory, memory__remove_memory_category, memory__remove_specific_memory, memory__retrieve_memories, read_image, shell, tree, write
+
+===== 06-goose-permissao =====
+New Chat
+Recipes
+Skills
+Apps
+Scheduler
+Extensions
+Session History
+CHATS
+OI-DO-DRAGAO
+Settings
+goose
+OI-DO-DRAGAO
+
+diga oi
+
+2:22 PM
+Edit
+Copy
+
+OI-DO-DRAGAO
+
+Write path: C:\Users\runneradmin\Documents\Dragao Azul\teste-dragao.txt
+Allow Once
+Always Allow
+Deny
+2:22 PM
+
+crie o arquivo teste-dragao.txt
+
+2:22 PM
+Edit
+Copy
+goose is waiting…
+custom_dragao
+/
+dragao
+C:\Users\runneradmin
+$0.00
+0 / 128k
+8
+
+ferramentas oferecidas: analyze, apps__create_app, apps__delete_app, apps__iterate_app, apps__list_apps, computercontroller__docx_tool, computercontroller__pdf_tool, computercontroller__xlsx_tool, delegate, edit, extensionmanager__list_resources, extensionmanager__manage_extensions, extensionmanager__read_resource, extensionmanager__search_available_extensions, load, load_skill, memory__remember_memory, memory__remove_memory_category, memory__remove_specific_memory, memory__retrieve_memories, read_image, shell, tree, write
+
+retorno da ferramenta: Created C:\Users\runneradmin\Documents\Dragao Azul\teste-dragao.txt (1 lines)
+
+===== 07-goose-arquivo =====
+New Chat
+Recipes
+Skills
+Apps
+Scheduler
+Extensions
+Session History
+CHATS
+OI-DO-DRAGAO
+Settings
+goose
+OI-DO-DRAGAO
+
+diga oi
+
+2:22 PM
+Edit
+Copy
+
+OI-DO-DRAGAOARQUIVO-PRONTO
+
+Write path: C:\Users\runneradmin\Documents\Dragao Azul\teste-dragao.txt
+2:22 PM
+
+crie o arquivo teste-dragao.txt
+
+2:22 PM
+Edit
+Copy
+custom_dragao
+/
+dragao
+C:\Users\runneradmin
+$0.00
+0 / 128k
+8
+
+pedidos recebidos pelas IAs de mentira: 6

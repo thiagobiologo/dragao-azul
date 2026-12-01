@@ -1,0 +1,178 @@
+
+==============================================
+  Dragão Azul - Este computador aguenta?
+==============================================
+  Olhando o computador. Nada será alterado...
+
+  Windows .........: Microsoft Windows Server 2025 Datacenter (compilação 26100)
+  Processador .....: AMD EPYC 9V74 80-Core Processor
+  Memória .........: 16 GB
+  Espaço livre ....: 26.2 GB
+  Virtualização ...: ligada
+  Internet ........: funcionando
+
+  [OK]  RESULTADO: PODE INSTALAR.
+
+  Dica: se precisar de ajuda, tire uma foto desta janela.
+APROVADO   verificar-pc aprova a mÃ¡quina
+
+==============================================
+  Dragão Azul - Instalação
+==============================================
+  [!]   MODO DE TESTE: nada será baixado nem alterado.
+
+Passo 1 de 6: conferindo o computador
+  Windows .........: Microsoft Windows Server 2025 Datacenter (compilação 26100)
+  Processador .....: AMD EPYC 9V74 80-Core Processor
+  Memória .........: 16 GB
+  Espaço livre ....: 26.2 GB
+  Virtualização ...: ligada
+  Internet ........: funcionando
+
+  [OK]  RESULTADO: PODE INSTALAR.
+
+Passo 2 de 6: baixando o programa
+  (teste) baixaria https://github.com/aaif-goose/goose/releases/download/v1.61.1/Goose-win32-x64-setup.exe e conferiria a assinatura SHA-256
+
+Passo 4 de 6: configurando sozinho
+  (teste) ligaria o modo que pergunta antes de mexer em arquivos
+  [OK]  Segurança: pergunta antes de alterar arquivos.
+  (teste) criaria C:\Users\runneradmin\AppData\Roaming\Block\goose\config\config.yaml
+  (teste) criaria C:\Users\runneradmin\.config\goose\.goosehints
+  (teste) criaria C:\Users\runneradmin\AppData\Roaming\Block\goose\config\.goosehints
+  (teste) criaria C:\Users\runneradmin\Documents\Dragao Azul\.goosehints
+  (teste) criaria C:\Users\runneradmin\.agents\skills\dragao-documentos\SKILL.md
+  (teste) criaria C:\Users\runneradmin\.agents\skills\dragao-email\SKILL.md
+  (teste) criaria C:\Users\runneradmin\.agents\skills\dragao-plano-de-aula\SKILL.md
+  (teste) criaria C:\Users\runneradmin\Documents\Dragao Azul\Como pedir.txt
+  [OK]  Idioma, habilidades e pasta de trabalho prontos.
+
+Passo 5 de 6: preparando as inteligências artificiais
+  (teste) baixaria https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip e copiaria o programa do Dragão
+
+Passo 6 de 6: criando os atalhos
+  (teste) criaria os atalhos C:\Users\runneradmin\Desktop\Dragão Azul.lnk e C:\Users\runneradmin\Desktop\Dragão Azul - IAs.lnk
+
+==============================================
+  PRONTO!
+==============================================
+  Falta só ligar as inteligências artificiais, na página que vai abrir:
+  - OpenRouter: entre na conta e autorize. Pronto.
+  - Google, Groq e NVIDIA: clique no botão, entre, crie a chave e clique em copiar.
+    O Dragão pega a chave sozinho.
+  Nunca mande uma chave para ninguém.
+APROVADO   modo de teste termina sem erro
+APROVADO   modo de teste nÃ£o instala nada
+APROVADO   modo de teste nÃ£o cria arquivos
+
+==============================================
+  Dragão Azul - Instalação
+==============================================
+
+Passo 1 de 6: conferindo o computador
+  Windows .........: Microsoft Windows Server 2025 Datacenter (compilação 26100)
+  Processador .....: AMD EPYC 9V74 80-Core Processor
+  Memória .........: 16 GB
+  Espaço livre ....: 26.2 GB
+  Virtualização ...: ligada
+  Internet ........: funcionando
+
+  [OK]  RESULTADO: PODE INSTALAR.
+
+Passo 2 de 6: baixando o programa
+#=#=#                                                                          ##O#-#                                                                         ##########                                                                14.2%#########################                                                 35.2%########################################                                  55.8%#######################################################                   76.8%######################################################################## 100.0%
+  [OK]  Arquivo original conferido.
+
+Passo 3 de 6: instalando (aguarde, pode levar alguns minutos)
+  [OK]  Programa instalado.
+
+Passo 4 de 6: configurando sozinho
+  [OK]  Segurança: pergunta antes de alterar arquivos.
+  [OK]  Idioma, habilidades e pasta de trabalho prontos.
+
+Passo 5 de 6: preparando as inteligências artificiais
+######################################################################## 100.0%
+  [OK]  Troca automática e medidor prontos.
+
+Passo 6 de 6: criando os atalhos
+  [OK]  Atalhos "Dragão Azul" e "Dragão Azul - IAs" criados na área de trabalho.
+
+==============================================
+  PRONTO!
+==============================================
+  Falta só ligar as inteligências artificiais, na página que vai abrir:
+  - OpenRouter: entre na conta e autorize. Pronto.
+  - Google, Groq e NVIDIA: clique no botão, entre, crie a chave e clique em copiar.
+    O Dragão pega a chave sozinho.
+  Nunca mande uma chave para ninguém.
+APROVADO   instalaÃ§Ã£o termina sem erro
+APROVADO   programa instalado
+APROVADO   configuraÃ§Ã£o criada
+APROVADO   modo que pergunta ligado
+APROVADO   atalhos criados
+APROVADO   Python portÃ¡til instalado
+APROVADO   Goose ligado ao DragÃ£o
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 17.798s
+
+OK
+APROVADO   testes do conector no Python portÃ¡til
+gemini: conex�o ok, chave falsa recusada com 400
+groq: conex�o ok, chave falsa recusada com 401
+openrouter: conex�o ok, chave falsa recusada com 401
+nvidia: modelos conhecidos no ar: ['nvidia/nemotron-3.5-lightning-30b-a3b', 'nvidia/nemotron-3-ultra-550b-a55b', 'z-ai/glm-5.3-flash']
+nvidia: conex�o ok, chave falsa recusada com 401
+APROVADO   conexÃ£o segura com as quatro IAs de verdade
+APROVADO   ajudante liga
+APROVADO   ajudante desliga
+APROVADO   o atalho liga o ajudante e abre o programa
+APROVADO   trÃªs habilidades copiadas
+APROVADO   instruÃ§Ãµes em portuguÃªs
+APROVADO   pasta de trabalho com exemplos
+
+==============================================
+  Dragão Azul - Instalação
+==============================================
+
+Passo 1 de 6: conferindo o computador
+  Windows .........: Microsoft Windows Server 2025 Datacenter (compilação 26100)
+  Processador .....: AMD EPYC 9V74 80-Core Processor
+  Memória .........: 16 GB
+  Espaço livre ....: 25.2 GB
+  Virtualização ...: ligada
+  Internet ........: funcionando
+
+  [OK]  RESULTADO: PODE INSTALAR.
+
+Passo 2 de 6: baixando o programa
+  [OK]  O Goose já está instalado. Não vou baixar de novo.
+
+Passo 4 de 6: configurando sozinho
+  [OK]  Segurança: pergunta antes de alterar arquivos.
+  [OK]  Já existia, mantive: .goosehints
+  [OK]  Já existia, mantive: .goosehints
+  [OK]  Já existia, mantive: .goosehints
+  [OK]  Já existia, mantive: SKILL.md
+  [OK]  Já existia, mantive: SKILL.md
+  [OK]  Já existia, mantive: SKILL.md
+  [OK]  Já existia, mantive: Como pedir.txt
+  [OK]  Idioma, habilidades e pasta de trabalho prontos.
+
+Passo 5 de 6: preparando as inteligências artificiais
+  [OK]  Troca automática e medidor prontos.
+
+Passo 6 de 6: criando os atalhos
+  [OK]  Atalhos "Dragão Azul" e "Dragão Azul - IAs" criados na área de trabalho.
+
+==============================================
+  PRONTO!
+==============================================
+  Falta só ligar as inteligências artificiais, na página que vai abrir:
+  - OpenRouter: entre na conta e autorize. Pronto.
+  - Google, Groq e NVIDIA: clique no botão, entre, crie a chave e clique em copiar.
+    O Dragão pega a chave sozinho.
+  Nunca mande uma chave para ninguém.
+APROVADO   rodar de novo termina sem erro
+APROVADO   rodar de novo nÃ£o altera a configuraÃ§Ã£o
+APROVADO   rodar de novo nÃ£o duplica registros
