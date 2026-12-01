@@ -69,7 +69,7 @@ const clicando = (t, q) => t >= q && t < q + .06;
 function dragao(px, py, tam) { texto('🐉', px, py, tam, TXT, 'center'); }
 function foto(nome, px, py, w, corte) {
   const [sx, sy, sw, sh] = corte, k = w / sw, h = sh * k;   // recorta e amplia a foto real
-  janela(px, py - 44, w, h + 44, 'Goose');
+  janela(px, py - 44, w, h + 44, 'Dragão Azul');
   x.drawImage(IMG[nome], sx, sy, sw, sh, px, py, w, h);
   const ponto = (a, b) => [px + (a - sx) * k, py + (b - sy) * k];
   ponto.k = k;
@@ -139,62 +139,72 @@ const CENAS = {
     janela(140, 60, 1000, 520, 'Dragao Azul - Instalar', true);
     const linhas = [['Passo 1: conferindo o computador   [OK]', .02], ['Aperte ENTER para continuar', .12],
       ['Passo 2: baixando o programa  ' + '█'.repeat(Math.round(18 * entre(t, .32, .6))), .32],
-      ['Passo 3: instalando...', .6], ['Passo 4: configurando sozinho   [OK]', .7], ['Passo 5: criando o atalho   [OK]', .77]];
+      ['Passo 3: instalando...', .6], ['Passo 4: configurando sozinho   [OK]', .7], ['Passo 5: preparando as inteligências   [OK]', .74], ['Passo 6: criando os atalhos   [OK]', .79]];
     linhas.forEach(([l, q], i) => { if (t > q) texto(l, 185, 150 + i * 50, 28, '#e5e7eb', 'left', 400, 'Consolas'); });
-    if (t > .84) texto('PRONTO!', 640, 500, 72, '#4ade80', 'center', 700);
+    if (t > .84) texto('PRONTO!', 640, 525, 72, '#4ade80', 'center', 700);
     if (t < .45) tecla('Enter ⏎', 540, 595, 200, t > .2 && t < .3);
     else if (t < .84) texto('⏳', 640, 630, 60, '#fff', 'center');
     else texto('🎉', 640, 635, 62, '#fff', 'center');
   },
   chave(t) {
-    janela(170, 80, 940, 540, 'Google AI Studio');
-    texto('🔑 Chaves de API', 220, 175, 36, TXT, 'left', 700);
-    botao('Criar chave de API', 220, 230, 340, 64, AZUL, '#fff', t > .25 && t < .55);
-    if (t > .45) { caixa(220, 340, 840, 90, 10, CINZA); texto('••••••••••••••••••••••••', 250, 386, 38);
-      botao('Copiar', 900, 357, 130, 56, '#111827', '#fff', t > .68); }
-    if (t > .8) texto('✅ copiado', 220, 490, 36);
-    texto('🔒 só sua', 1060, 560, 30, TXT, 'right');
-    const [a, b] = caminho(t, [[0, 800, 590], [.32, 390, 262], [.52, 390, 262], [.7, 965, 385]]);
-    onda(390, 262, t, .39); onda(965, 385, t, .75); ponteiro(a, b);
-    mouseCanto(clicando(t, .39) || clicando(t, .75) ? 'e' : null);
+    let a, b;
+    if (t < .3) { const p = foto('01-ias-vazio', 120, 95, 960, [240, 190, 800, 480]);
+      const [cx, cy] = p(446, 577); if (t > .18) caixa(...p(296, 554), 285 * p.k, 47 * p.k, 12, null, AMARELO);
+      [a, b] = caminho(t, [[0, 1000, 600], [.2, cx, cy]]); onda(cx, cy, t, .25); ponteiro(a, b); mouseCanto(clicando(t, .25) ? 'e' : null);
+    } else if (t < .62) { janela(170, 80, 940, 540, 'Página da inteligência artificial');
+      texto('🔑 Chaves de API', 220, 175, 36, TXT, 'left', 700);
+      botao('Criar chave', 220, 230, 300, 64, AZUL, '#fff', t > .36 && t < .45);
+      if (t > .44) { caixa(220, 340, 840, 90, 10, CINZA); texto('••••••••••••••••••••••••', 250, 386, 38);
+        botao('Copiar', 900, 357, 130, 56, '#111827', '#fff', t > .52); }
+      if (t > .56) texto('✅ copiado', 220, 490, 36);
+      [a, b] = caminho(t, [[.3, 800, 590], [.38, 370, 262], [.46, 370, 262], [.53, 965, 385]]);
+      onda(370, 262, t, .41); onda(965, 385, t, .55); ponteiro(a, b); mouseCanto(clicando(t, .41) || clicando(t, .55) ? 'e' : null);
+    } else if (t < .8) { const p = foto('02-ias-esperando', 120, 95, 960, [240, 320, 800, 480]);
+      caixa(...p(296, 611), 688 * p.k, 74 * p.k, 12, null, AMARELO); texto('⏳', 1180, 360, 64, '#fff', 'center');
+    } else { const p = foto('03-ias-conectada', 120, 95, 960, [240, 320, 800, 480]);
+      caixa(...p(276, 444), 728 * p.k, 170 * p.k, 14, null, AMARELO); texto('✅', 1180, 360, 72, '#fff', 'center'); }
   },
-  conectar(t) {
-    let p, a, b;
-    if (t < .38) { p = foto('01-abertura', 120, 105, 960, [280, 90, 720, 360]);
-      const [cx, cy] = p(810, 345); if (t > .2) caixa(...p(646, 280), 330 * p.k, 130 * p.k, 12, null, AMARELO);
-      [a, b] = caminho(t, [[0, 1000, 620], [.25, cx, cy]]); onda(cx, cy, t, .31); ponteiro(a, b);
-    } else if (t < .56) { p = foto('02-provedores', 120, 105, 960, [280, 20, 720, 360]);
-      [a, b] = caminho(t, [[.38, 700, 500], [.5, ...p(640, 205)]]); ponteiro(a, b);
-    } else { p = foto('03-lista', 120, 105, 960, [280, 20, 720, 360]);
-      const [cx, cy] = p(450, 252); if (t > .72) caixa(...p(306, 229), 668 * p.k, 47 * p.k, 8, null, AMARELO);
-      [a, b] = caminho(t, [[.56, 800, 560], [.82, cx, cy]]); onda(cx, cy, t, .88); ponteiro(a, b);
-    }
-    mouseCanto(clicando(t, .31) || clicando(t, .88) ? 'e' : null);
+  openrouter(t) {
+    let a, b;
+    if (t < .42) { const p = foto('03-ias-conectada', 120, 95, 960, [240, 320, 800, 480]);
+      const [cx, cy] = p(355, 735); if (t > .25) caixa(...p(296, 712), 175 * p.k, 47 * p.k, 12, null, AMARELO);
+      [a, b] = caminho(t, [[0, 1000, 560], [.28, cx, cy]]); onda(cx, cy, t, .34); ponteiro(a, b); mouseCanto(clicando(t, .34) ? 'e' : null);
+    } else if (t < .8) { janela(300, 130, 680, 420, 'OpenRouter');
+      texto('🔐', 640, 260, 90, TXT, 'center'); texto('Dragão Azul quer se conectar', 640, 355, 34, TXT, 'center', 700);
+      botao('Autorizar', 520, 420, 240, 66, AZUL, '#fff', t > .6);
+      [a, b] = caminho(t, [[.42, 950, 600], [.62, 640, 455]]); onda(640, 455, t, .68); ponteiro(a, b); mouseCanto(clicando(t, .68) ? 'e' : null);
+    } else { dragao(560, 340, 150); texto('✅', 760, 340, 130, '#fff', 'center'); }
   },
-  colar(t) {
-    const p = foto('05-chave-colada', 60, 90, 920, [280, 180, 720, 420]);
-    if (t < .3) { x.fillStyle = '#fff'; const [a, b] = p(324, 400), [c, d] = p(955, 450); x.fillRect(a, b, c - a, d - b); }
-    else { x.fillStyle = '#fff'; const [a, b] = p(324, 400), [c, d] = p(955, 450); x.fillRect(a, b, c - a, d - b);
-      texto('••••••••••••••••••••••••', a + 14, (b + d) / 2, 30); }
-    if (t < .45) { tecla('Ctrl', 1020, 220, 120, t > .2 && t < .38); texto('+', 1162, 255, 36, '#fff', 'center'); tecla('V', 1185, 220, 70, t > .22 && t < .38); }
-    const [bx, by] = p(640, 547);
-    if (t > .48 && t < .75) caixa(...p(318, 526), 644 * p.k, 42 * p.k, 8, null, AMARELO);
-    const [a, b] = caminho(t, [[0, 900, 600], [.12, ...p(500, 425)], [.4, ...p(500, 425)], [.55, bx, by]]);
-    onda(...p(500, 425), t, .15); onda(bx, by, t, .62); ponteiro(a, b);
-    if (t > .75) { caixa(1020, 340, 235, 150, 12, '#fff'); texto('⚡ Flash', 1137, 415, 40, TXT, 'center', 700); }
-    mouseCanto(clicando(t, .15) || clicando(t, .62) ? 'e' : null);
+  medidor(t) {
+    janela(290, 70, 700, 570, 'Dragão Azul - IAs');
+    const g = Math.max(0, 1 - entre(t, .1, .55)), acabou = g <= .001;
+    [['Google Gemini', g], ['Groq', acabou ? 1 - .35 * entre(t, .6, .95) : 1], ['OpenRouter', 1], ['NVIDIA', 1]].forEach(([n, v], i) => {
+      const py = 150 + i * 118, usando = (i === 0 && !acabou) || (i === 1 && acabou);
+      if (usando) caixa(315, py - 30, 650, 100, 14, '#eff6ff', AZUL);
+      texto(n, 340, py, 30, TXT, 'left', 700); texto(Math.round(v * 100) + '%', 940, py, 30, TXT, 'right', 700);
+      caixa(340, py + 26, 600, 18, 9, '#e5e7eb'); if (v > .01) caixa(340, py + 26, 600 * v, 18, 9, v < .25 ? '#f59e0b' : AZUL);
+    });
+    if (acabou && t < .8) texto('➡️', 245, 268, 56, '#fff', 'center');
   },
   pedir(t) {
-    janela(170, 60, 940, 580, 'Dragão Azul');
-    const pedido = 'Crie um plano de aula sobre ecossistemas, em Word.';
-    const n = Math.round(pedido.length * entre(t, .08, .4));
-    caixa(300, 140, 760, 74, 18, '#dbeafe'); texto(pedido.slice(0, n), 325, 178, 28);
-    if (t > .48) { dragao(240, 285, 54); caixa(285, 250, 640, 74, 18, CINZA); texto('✍️ Preparando o documento...', 310, 288, 28); }
-    if (t > .62) { caixa(285, 345, 640, 150, 16, '#fff', '#f59e0b'); texto('🛡️ Posso criar o arquivo?', 310, 385, 30, TXT, 'left', 700);
-      botao('Permitir', 310, 420, 180, 52, '#16a34a', '#fff', t > .72 && t < .86); botao('Negar', 510, 420, 150, 52, '#6b7280'); }
-    if (t > .86) { caixa(285, 520, 520, 74, 18, CINZA); texto('📄 Pronto! plano-de-aula.docx ✅', 310, 558, 28); }
-    const [a, b] = caminho(t, [[0, 950, 620], [.08, 700, 178], [.62, 800, 500], [.76, 400, 446]]);
-    onda(400, 446, t, .8); ponteiro(a, b); mouseCanto(clicando(t, .8) ? 'e' : null);
+    const p = foto('04-goose-aberto', 80, 200, 1060, [362, 378, 796, 160]);
+    x.fillStyle = '#fff'; x.fillRect(...p(558, 472), 150 * p.k, 20 * p.k); texto('📁 Dragão Azul', ...p(562, 482), 12 * p.k, '#6b7280');
+    const pedido = 'Crie um plano de aula sobre ecossistemas.';
+    const n = Math.round(pedido.length * entre(t, .15, .65));
+    x.fillStyle = '#fff'; x.fillRect(...p(398, 422), 500 * p.k, 27 * p.k);
+    texto(pedido.slice(0, n), ...p(405, 435), 19 * p.k, TXT);
+    const [a, b] = caminho(t, [[0, 1000, 620], [.12, ...p(700, 435)], [.65, ...p(700, 435)], [.82, ...p(1098, 481)]]);
+    onda(...p(700, 435), t, .12); onda(...p(1098, 481), t, .86); ponteiro(a, b);
+    mouseCanto(clicando(t, .12) || clicando(t, .86) ? 'e' : null);
+  },
+  permitir(t) {
+    const p = foto('06-goose-permissao', 80, 190, 1060, [256, 176, 600, 122]);
+    x.fillStyle = '#fff'; x.fillRect(...p(300, 193), 548 * p.k, 24 * p.k);
+    texto('Write path: Documentos\\Dragao Azul\\plano-de-aula', ...p(305, 205), 14 * p.k, TXT);
+    if (t > .3 && t < .75) caixa(...p(281, 232), 102 * p.k, 36 * p.k, 20, null, AMARELO);
+    const [a, b] = caminho(t, [[0, 900, 620], [.45, ...p(332, 250)]]);
+    onda(...p(332, 250), t, .55); if (t < .78) ponteiro(a, b); mouseCanto(clicando(t, .55) ? 'e' : null);
+    if (t > .75) { caixa(390, 500, 500, 110, 18, '#fff'); texto('📄 Pronto! ✅', 640, 556, 48, TXT, 'center', 700); }
   },
   cuidados(t) {
     const itens = [['🔒', 'Chave só sua', .02], ['🏦  🏥  🎒', 'Nada de dados pessoais', .22], ['🆘', 'PEDIR-AJUDA', .55]];
@@ -207,7 +217,7 @@ const CENAS = {
 // ---------- gravação
 window.gravar = async function () {
   const roteiro = await (await fetch('narracao.json')).json();
-  for (const n of ['01-abertura', '02-provedores', '03-lista', '05-chave-colada']) {
+  for (const n of ['01-ias-vazio', '02-ias-esperando', '03-ias-conectada', '04-goose-aberto', '06-goose-permissao']) {
     const i = new Image(); i.src = `telas/${n}.png`; await i.decode(); IMG[n] = i;
   }
   const audio = new AudioContext({ sampleRate: 48000 }), saida = audio.createMediaStreamDestination();
@@ -242,10 +252,10 @@ window.gravar = async function () {
 };
 // usado só para conferir uma cena parada
 window.mostrar = async function (id, t) {
-  for (const n of ['01-abertura', '02-provedores', '03-lista', '05-chave-colada']) {
+  for (const n of ['01-ias-vazio', '02-ias-esperando', '03-ias-conectada', '04-goose-aberto', '06-goose-permissao']) {
     if (!IMG[n]) { const i = new Image(); i.src = `telas/${n}.png`; await i.decode(); IMG[n] = i; }
   }
-  fundo(); CENAS[id](t); passos(0, 11); return cv.toDataURL('image/png').split(',')[1];
+  fundo(); CENAS[id](t); passos(0, 12); return cv.toDataURL('image/png').split(',')[1];
 };
 </script>
 </html>

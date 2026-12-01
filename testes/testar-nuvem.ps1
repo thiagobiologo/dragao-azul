@@ -50,6 +50,19 @@ if ($Fase -eq 'instalar') {
   Stop-Dragao $c
   $resposta = try { Invoke-RestMethod -Uri 'http://127.0.0.1:47821/saude' -TimeoutSec 3 } catch { $null }
   Assert 'ajudante desliga' (-not $resposta)
+  # O mesmo que o clique no atalho "Dragão Azul".
+  $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut($c.Atalho)
+  Start-Process -FilePath $atalho.TargetPath -ArgumentList $atalho.Arguments -WorkingDirectory $atalho.WorkingDirectory
+  $abriu = $false
+  for ($i = 0; $i -lt 40 -and -not $abriu; $i++) {
+    Start-Sleep -Seconds 1
+    $vivo = try { (Invoke-RestMethod -Uri 'http://127.0.0.1:47821/saude' -TimeoutSec 3).app -eq 'dragao-azul' } catch { $false }
+    $abriu = $vivo -and [bool](Get-Process -Name 'Goose' -ErrorAction SilentlyContinue)
+  }
+  Assert 'o atalho liga o ajudante e abre o programa' $abriu
+  Start-Sleep -Seconds 10
+  Get-Process -Name 'Goose', 'goosed' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Stop-Dragao $c
   Assert 'três habilidades copiadas' (@(Get-ChildItem -Path (Join-Path $c.Habilidades 'dragao-*\SKILL.md')).Count -eq 3)
   Assert 'instruções em português' (Test-Path -LiteralPath $c.Dicas[0])
   Assert 'pasta de trabalho com exemplos' (Test-Path -LiteralPath (Join-Path $c.Trabalho 'Como pedir.txt'))

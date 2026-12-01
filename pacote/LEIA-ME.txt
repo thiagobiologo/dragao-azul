@@ -4,12 +4,13 @@ Guia com vídeo: https://thiagobiologo.github.io/dragao-azul/
 
 1. Clique duas vezes em INSTALAR.
 2. Espere até aparecer PRONTO.
-3. Crie sua chave grátis na página que abrir e cole no programa.
+3. Na página que abrir, conecte pelo menos uma inteligência artificial.
+4. Use o atalho "Dragão Azul". Para ver o medidor, o atalho "Dragão Azul - IAs".
 
 Outros arquivos:
 VERIFICAR-PC  - diz se o computador aguenta (não muda nada)
 PEDIR-AJUDA   - cria um relatório sem senhas para mandar a quem te ajuda
-DESINSTALAR   - remove o programa; seus documentos ficam
+DESINSTALAR   - remove o programa e as chaves guardadas; seus documentos ficam
 
 Se o Windows mostrar "O Windows protegeu o computador": isso aparece porque o instalador
 não tem certificado pago. Só continue se você baixou pelo link acima:

@@ -18,7 +18,7 @@ from playwright.sync_api import sync_playwright
 AQUI = pathlib.Path(__file__).resolve().parent
 SAIDA = AQUI.parent / "video" / "passo-a-passo.mp4"
 CAPA = AQUI.parent / "video" / "capa.jpg"
-CENAS = ["inicio", "baixar", "extrair", "instalar", "aviso", "janela", "chave", "conectar", "colar", "pedir", "cuidados"]
+CENAS = ["inicio", "baixar", "extrair", "instalar", "aviso", "janela", "chave", "openrouter", "medidor", "pedir", "permitir", "cuidados"]
 
 
 class Quieto(http.server.SimpleHTTPRequestHandler):

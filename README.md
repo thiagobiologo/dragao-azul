@@ -4,35 +4,48 @@ Uma assistente de inteligência artificial no seu computador com Windows, instal
 
 **Guia com vídeo:** https://thiagobiologo.github.io/dragao-azul/
 
-> Versão 0.1, em teste. A instalação, a repetição e a remoção são testadas automaticamente em um Windows de servidor na nuvem, e as telas do programa até colar a chave são fotografadas ali. A conversa com a inteligência artificial e o uso em um PC doméstico ainda precisam ser confirmados.
+> Versão 0.2, em teste. Em um Windows de servidor na nuvem são testados automaticamente: instalação, captura da chave copiada, conversa, pedido de permissão, criação de arquivo e remoção, com IAs de mentira. Falta confirmar com contas reais e em computador doméstico.
 
 ## O que o instalador faz
 
 1. Confere o computador (só leitura).
 2. Baixa o [Goose](https://github.com/aaif-goose/goose) 1.61.1 do endereço oficial e confere a assinatura SHA-256.
 3. Instala só para o seu usuário, sem senha de administrador.
-4. Liga o modo que pergunta antes de alterar arquivos, desliga a telemetria em uma instalação nova, coloca instruções em português e três habilidades (documentos, e-mail e plano de aula).
-5. Cria o atalho **Dragão Azul** e a pasta `Documentos\Dragao Azul`.
+4. Liga o modo que pergunta antes de alterar arquivos, desliga a telemetria em uma instalação nova, liga as ferramentas de Word, Excel e PDF, coloca instruções em português e três habilidades.
+5. Baixa o Python portátil 3.13 (python.org, SHA-256 conferido) e instala o ajudante do Dragão.
+6. Cria os atalhos **Dragão Azul** e **Dragão Azul - IAs** e a pasta `Documentos\Dragao Azul`.
 
 Nada que já exista é substituído.
 
+## Ajudante do Dragão
+
+Um programa pequeno (`pacote/app/`, só biblioteca padrão) que atende apenas este computador:
+
+- **Conectar:** OpenRouter por login oficial (OAuth PKCE). Google Gemini, Groq e NVIDIA: a pessoa cria e copia a chave, e o ajudante a reconhece na área de transferência (só por 5 minutos, só no formato daquela IA), testa, guarda cifrada pelo Windows e limpa a área de transferência.
+- **Troca automática:** tenta Gemini, Groq, OpenRouter e NVIDIA, pausando quem falhou ou chegou ao limite. Lista fechada de modelos gratuitos; no OpenRouter só `openrouter/free`.
+- **Medidor:** quanto resta de cada uma, em geral por estimativa.
+
+Cobrança: se a conta em um provedor tiver pagamento ativado por você, as regras desse provedor valem. Use contas sem cartão.
+
 ## O que continua sendo com a pessoa
 
-Criar a própria chave gratuita de IA ([Google AI Studio](https://aistudio.google.com/apikey)), aceitar os termos e colar a chave no programa. O uso gratuito tem limite e as regras do provedor podem mudar. O Google pode usar o conteúdo do plano gratuito para melhorar os produtos: não envie dados de alunos, saúde, banco ou da empresa.
+Entrar ou criar a conta em cada provedor, aceitar os termos e clicar para criar e copiar a chave (ou autorizar, no OpenRouter). O uso gratuito tem limite, as regras mudam e o conteúdo pode ser usado pelos provedores: não envie dados de alunos, saúde, banco ou da empresa.
 
 ## Ainda não incluído
 
-Troca automática entre várias IAs, medidor de uso, automação de e-mail, edição com Docker e tela própria de manutenção.
+Automação de e-mail, criação de PowerPoint nativa, edição com Docker e tela própria de manutenção.
 
 ## Arquivos
 
 | Pasta | Conteúdo |
 |---|---|
-| `pacote/` | Tudo o que vai dentro do ZIP, em texto aberto |
+| `pacote/` | Tudo o que vai dentro do ZIP, em texto aberto (`app/` é o ajudante) |
 | `testes/` | Teste de ponta a ponta na nuvem |
 | `ferramentas/` | Montagem do ZIP e do vídeo |
 
 Montar o ZIP: `python ferramentas/gerar_zip.py`
+
+Testes do ajudante: `python testes/test_dragao.py`
 
 Gravar o vídeo (precisa das narrações em `ferramentas/voz/`, do Chrome, do Playwright e do PyAV): `python ferramentas/gravar_video.py`
 
