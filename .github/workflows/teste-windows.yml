@@ -27,17 +27,22 @@ jobs:
           python ferramentas/gerar_zip.py
           Expand-Archive -LiteralPath Dragao-Azul.zip -DestinationPath extraido -Force
       - name: Instalar e conferir
-        shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File testes\testar-nuvem.ps1 -Pacote "$PWD\extraido\Dragao-Azul" -Fase instalar
+        shell: bash
+        run: |
+          mkdir -p resultados
+          set -o pipefail
+          powershell -NoProfile -ExecutionPolicy Bypass -File testes/testar-nuvem.ps1 -Pacote "$(cygpath -w "$PWD/extraido/Dragao-Azul")" -Fase instalar 2>&1 | tee resultados/saida-instalar.txt
       - name: Conversa de ponta a ponta com IAs de mentira
         run: |
           python -m pip install --quiet playwright pillow
           python testes/ponta_a_ponta.py
-
       - name: Ajuda e desinstalação
         if: always()
-        shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File testes\testar-nuvem.ps1 -Pacote "$PWD\extraido\Dragao-Azul" -Fase desinstalar
+        shell: bash
+        run: |
+          mkdir -p resultados
+          set -o pipefail
+          powershell -NoProfile -ExecutionPolicy Bypass -File testes/testar-nuvem.ps1 -Pacote "$(cygpath -w "$PWD/extraido/Dragao-Azul")" -Fase desinstalar 2>&1 | tee resultados/saida-desinstalar.txt
       - name: Guardar resultados
         if: always()
         uses: actions/upload-artifact@v4
@@ -55,6 +60,6 @@ jobs:
           git checkout --orphan resultados
           git rm -rfq .
           cp -r "$RUNNER_TEMP/res/." .
-          git add -- *.png *.txt *.log
+          (cd "$RUNNER_TEMP/res" && ls) | xargs -d '\n' git add -f --
           git commit -qm "Resultados do teste ${GITHUB_RUN_NUMBER} (commit ${GITHUB_SHA::7})"
           git push -qf origin resultados
