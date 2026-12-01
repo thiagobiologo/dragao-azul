@@ -23,6 +23,8 @@ DADOS = pathlib.Path(os.environ["LOCALAPPDATA"]) / "DragaoAzul"
 TRABALHO = pathlib.Path.home() / "Documents" / "Dragao Azul"
 ARQUIVO = TRABALHO / "teste-dragao.txt"
 textos: list = []
+contexto: list = []   # tudo que o Goose mandou para a IA
+nomes: set = set()    # ferramentas oferecidas
 falhas = 0
 
 
@@ -55,6 +57,8 @@ def responder(corpo: dict) -> dict:
     ferramentas = {f["function"]["name"]: f["function"].get("parameters", {}) for f in corpo.get("tools") or []}
     if ferramentas:
         textos.append("ferramentas oferecidas: " + ", ".join(sorted(ferramentas)))
+        contexto.append(" ".join(texto_de(m) for m in mensagens) + " " + json.dumps(corpo.get("tools"), ensure_ascii=False))
+        nomes.update(ferramentas)
     if ultima.get("role") == "tool":
         textos.append("retorno da ferramenta: " + texto_de(ultima)[:300])
         return {"content": "ARQUIVO-PRONTO"}
@@ -160,6 +164,11 @@ def conversa_no_goose(p) -> None:
         except Exception:  # noqa: BLE001
             conferir("a conversa passa pelo Dragão e responde", False)
         foto(pagina, "05-goose-respondeu")
+        enviado = " ".join(contexto)
+        conferir("as instruções em português chegam à IA", "Nunca envie e-mail" in enviado)
+        conferir("as habilidades do Dragão chegam à IA", "dragao-documentos" in enviado)
+        conferir("ferramentas de documentos (Word, Excel, PDF) ligadas",
+                 any("docx" in n or "xlsx" in n or "pdf" in n for n in nomes))
         campo = pagina.locator("textarea:visible, [contenteditable=true]:visible").first
         campo.click()
         campo.press_sequentially("crie o arquivo teste-dragao.txt", delay=40)

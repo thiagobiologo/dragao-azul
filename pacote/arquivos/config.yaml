@@ -14,8 +14,9 @@ extensions:
     timeout: 300
     type: builtin
   computercontroller:
-    type: platform
+    bundled: true
+    enabled: true
     name: computercontroller
     display_name: Computer Controller
-    enabled: true
-    bundled: true
+    timeout: 300
+    type: builtin
